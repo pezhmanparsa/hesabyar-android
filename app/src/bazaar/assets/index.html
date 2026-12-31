@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#080e1e">
 <title>حسابیار | AVENTA GROUP</title>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script>window.__STORE__="bazaar"; window.__STORE_LOCKED__=true;</script>
-<script>window._sbLoaded=false;window._sbQueue=[];</script><script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window._sbLoaded=true;window._sbQueue.forEach(function(f){try{f()}catch(e){}});" onerror="console.log('supabase CDN offline - app works offline')"></script>
 <script>
 // Jalali helpers — inline (from jalaali-js) for offline Shamsi dates
 function div(a,b){return Math.floor(a/b)}
@@ -671,14 +669,14 @@ button,input,select{font:inherit}
 const SUPABASE_URL='';
 const SUPABASE_ANON='';
 let supabaseClient=null;
-function initSupabase(){ try{ if(window.supabase && window.supabase.createClient){ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON); console.log('supabase ready'); } }catch(e){ console.log('supabase init fail',e) } }
-// Cloud sync is disabled in this build; do not reference an uninitialized queue.
-setTimeout(initSupabase, 2000);
+function initSupabase(){ /* Cloud sync is intentionally disabled until a secure backend is configured. */ }
+
 
 const $=id=>document.getElementById(id);
-let tx=JSON.parse(localStorage.getItem('hy_tx')||'[]');
-let customers=JSON.parse(localStorage.getItem('hy_customers')||'[]');
-let products=JSON.parse(localStorage.getItem('hy_products')||'[]');
+const readArray=(key)=>{try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[]}catch(_){return[]}};
+let tx=readArray('hy_tx');
+let customers=readArray('hy_customers');
+let products=readArray('hy_products');
 let isPro=false; // Pro stays locked until verified store billing is integrated.
 let currentFilter='all';
 let lastBack=0;
@@ -1089,12 +1087,12 @@ function openReminder(){
     let shamsi = toShamsi(r.date);
     let isPast = false; try{ let g=new Date(r.date); isPast = !isNaN(g) && g < new Date(new Date().setHours(0,0,0,0)); }catch(e){}
     let badge = isPast ? '<span style="background:rgba(255,122,134,.14);color:var(--red);padding:3px 8px;border-radius:999px;font-size:10px;border:1px solid rgba(255,122,134,.18)">سررسید گذشته</span>' : '<span style="background:rgba(46,230,160,.12);color:var(--green);padding:3px 8px;border-radius:999px;font-size:10px;border:1px solid rgba(46,230,160,.18)">⏰ '+shamsi+'</span>';
-    return '<div class="item" style="padding:10px"><div class="item-text"><b>'+esc(r.title)+'</b><small>'+esc(shamsi)+' · '+esc(r.date)+' میلادی '+badge+'</small></div><span style="cursor:pointer;color:var(--red);width:32px;height:32px;display:grid;place-items:center;background:rgba(255,122,134,.08);border-radius:10px" onclick="let arr=JSON.parse(localStorage.getItem(\'hy_reminders\')||\'[]\');arr.splice('+i+',1);localStorage.setItem(\'hy_reminders\',JSON.stringify(arr));closeModal();openReminder();toast(\'حذف شد\')">✕</span></div>';
+    return '<div class="item" style="padding:10px"><div class="item-text"><b>'+esc(r.title)+'</b><small>'+esc(shamsi)+' · '+esc(r.date)+' میلادی '+badge+'</small></div>'+(r.phone?'<button class="secondary" style="padding:7px 9px;font-size:11px" onclick="sendReminderSms('+i+')">پیامک</button>':'')+'<span style="cursor:pointer;color:var(--red);width:32px;height:32px;display:grid;place-items:center;background:rgba(255,122,134,.08);border-radius:10px" onclick="let arr=JSON.parse(localStorage.getItem(\'hy_reminders\')||\'[]\');let gone=arr.splice('+i+',1)[0];if(gone&&window.AndroidBridge&&AndroidBridge.cancelReminder)AndroidBridge.cancelReminder(gone.id||0);localStorage.setItem(\'hy_reminders\',JSON.stringify(arr));closeModal();openReminder();toast(\'حذف شد\')">✕</span></div>';
   }).join('') : '<div class="empty"><b>یادآوری ندارید</b><p>چک، قسط یا بدهی را اینجا ثبت کن تا حسابیار با تاریخ شمسی یادت بیاندازد.</p></div>';
   const todayJ = jalaliTodayStr();
   modal('<h3>یادآور اقساط و چک — شمسی</h3><p style="color:#8ea0b8;font-size:12px">امروز: '+todayJ+' شمسی — انتخاب تاریخ میلادی، نمایش شمسی</p>' +
   '<div class="field"><label>عنوان</label><input id="remTitle" placeholder="مثلاً قسط وام دی — چک ۱۲ آذر"></div>' +
-  '<div class="field"><label>تاریخ (میلادی) — خودکار به شمسی تبدیل می‌شود</label><input id="remDate" type="date" oninput="try{var v=this.value; var s=toShamsi(v); document.getElementById(\'remShamsiHint\').textContent = v? \'شمسی: \'+s : \'—\';}catch(e){}"><div id="remShamsiHint" style="font-size:11px;color:var(--gold);margin-top:6px;background:rgba(232,189,112,.08);border:1px solid rgba(232,189,112,.14);padding:6px 10px;border-radius:999px">شمسی: —</div><div style="font-size:11px;color:var(--muted);margin-top:6px">نکته: تقویم گوشی میلادیه، ولی ما شمسی نشون میدیم — الگو پارمیس/هلو که هر دو شمسی دارن</div></div>' +
+  '<div class="field"><label>شماره موبایل برای پیامک دستی (اختیاری)</label><input id="remPhone" type="tel" inputmode="tel" placeholder="09xxxxxxxxx"></div>' + '<div class="field"><label>تاریخ (میلادی) — خودکار به شمسی تبدیل می‌شود</label><input id="remDate" type="date" oninput="try{var v=this.value; var s=toShamsi(v); document.getElementById(\'remShamsiHint\').textContent = v? \'شمسی: \'+s : \'—\';}catch(e){}"><div id="remShamsiHint" style="font-size:11px;color:var(--gold);margin-top:6px;background:rgba(232,189,112,.08);border:1px solid rgba(232,189,112,.14);padding:6px 10px;border-radius:999px">شمسی: —</div><div style="font-size:11px;color:var(--muted);margin-top:6px">نکته: تقویم گوشی میلادیه، ولی ما شمسی نشون میدیم — الگو پارمیس/هلو که هر دو شمسی دارن</div></div>' +
   '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px"><div class="field" style="margin:0"><label>سال شمسی</label><input id="remJy" type="number" inputmode="numeric" placeholder="۱۴۰۳" oninput="jalaliInputsToGregorian()"></div><div class="field" style="margin:0"><label>ماه</label><input id="remJm" type="number" inputmode="numeric" placeholder="۱-۱۲" min="1" max="12" oninput="jalaliInputsToGregorian()"></div><div class="field" style="margin:0"><label>روز</label><input id="remJd" type="number" inputmode="numeric" placeholder="۱-۳۱" min="1" max="31" oninput="jalaliInputsToGregorian()"></div></div>' +
   '<button class="primary" onclick="addReminder()">افزودن یادآور شمسی ✓</button><div class="list" style="margin-top:14px">'+list+'</div>');
   setTimeout(()=>{ try{ var j=gDateToJalali(new Date()); var jy=document.getElementById('remJy'); if(jy){ jy.value=j.jy; document.getElementById('remJm').value=j.jm; document.getElementById('remJd').value=j.jd; jalaliInputsToGregorian(); } }catch(e){} }, 50);
@@ -1111,10 +1109,21 @@ function jalaliInputsToGregorian(){
   }catch(e){}
 }
 function addReminder(){
-  const t=$('remTitle').value.trim(), d=$('remDate').value;
+  const t=$('remTitle').value.trim(), d=$('remDate').value, phone=($('remPhone')?.value||'').trim();
   if(!t||!d){toast('عنوان و تاریخ را وارد کن — تاریخ میلادی یا شمسی','error');return}
-  let arr=JSON.parse(localStorage.getItem('hy_reminders')||'[]'); arr.unshift({title:t,date:d}); localStorage.setItem('hy_reminders',JSON.stringify(arr));
-  closeModal(); toast('یادآور شمسی ثبت شد: '+toShamsi(d)+' ✓'); playSound(); openReminder();
+  const trigger=new Date(d+'T09:00:00').getTime();
+  if(!Number.isFinite(trigger)||trigger<=Date.now()){toast('برای اعلان، تاریخ آینده انتخاب کن','error');return}
+  const id=(Date.now()%2000000000)|0;
+  let arr=JSON.parse(localStorage.getItem('hy_reminders')||'[]'); arr.unshift({id,title:t,date:d,phone}); localStorage.setItem('hy_reminders',JSON.stringify(arr));
+  if(window.AndroidBridge&&AndroidBridge.scheduleReminder) AndroidBridge.scheduleReminder(id,t,trigger);
+  closeModal(); toast('یادآور ثبت شد؛ اعلان ساعت ۹ صبح تنظیم شد ✓'); playSound(); openReminder();
+}
+function sendReminderSms(index){
+  const arr=JSON.parse(localStorage.getItem('hy_reminders')||'[]'), r=arr[index];
+  if(!r||!r.phone){toast('شماره موبایل ثبت نشده','error');return}
+  const body='یادآوری حسابیار: '+r.title+' - سررسید '+toShamsi(r.date);
+  if(window.AndroidBridge&&AndroidBridge.openSms) AndroidBridge.openSms(r.phone,body);
+  else window.location.href='sms:'+encodeURIComponent(r.phone)+'?body='+encodeURIComponent(body);
 }
 
 
