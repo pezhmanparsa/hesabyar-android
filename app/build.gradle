@@ -1,5 +1,7 @@
 plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
 
+dependencies { implementation 'com.journeyapps:zxing-android-embedded:4.3.0' }
+
 android {
     namespace 'ir.aventa.hesabyar'
     compileSdk 35
