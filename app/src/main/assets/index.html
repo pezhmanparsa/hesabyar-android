@@ -1042,7 +1042,7 @@ function quickCalc(){
 }
 
 function openReminder(){
-  const reminders=JSON.parse(localStorage.getItem('hy_reminders')||'[]');
+  const reminders=readArray('hy_reminders');
   let list = reminders.length ? reminders.map((r,i)=>{
     let shamsi = toShamsi(r.date);
     let isPast = false; try{ let g=new Date(r.date); isPast = !isNaN(g) && g < new Date(new Date().setHours(0,0,0,0)); }catch(e){}
@@ -1074,12 +1074,12 @@ function addReminder(){
   const trigger=new Date(d+'T09:00:00').getTime();
   if(!Number.isFinite(trigger)||trigger<=Date.now()){toast('برای اعلان، تاریخ آینده انتخاب کن','error');return}
   const id=(Date.now()%2000000000)|0;
-  let arr=JSON.parse(localStorage.getItem('hy_reminders')||'[]'); arr.unshift({id,title:t,date:d,phone}); localStorage.setItem('hy_reminders',JSON.stringify(arr));
+  let arr=readArray('hy_reminders'); arr.unshift({id,title:t,date:d,phone}); localStorage.setItem('hy_reminders',JSON.stringify(arr));
   if(window.AndroidBridge&&AndroidBridge.scheduleReminder) AndroidBridge.scheduleReminder(id,t,trigger);
   closeModal(); toast('یادآور ثبت شد؛ اعلان ساعت ۹ صبح تنظیم شد ✓'); playSound(); openReminder();
 }
 function sendReminderSms(index){
-  const arr=JSON.parse(localStorage.getItem('hy_reminders')||'[]'), r=arr[index];
+  const arr=readArray('hy_reminders'), r=arr[index];
   if(!r||!r.phone){toast('شماره موبایل ثبت نشده','error');return}
   const body='یادآوری حسابیار: '+r.title+' - سررسید '+toShamsi(r.date);
   if(window.AndroidBridge&&AndroidBridge.openSms) AndroidBridge.openSms(r.phone,body);
@@ -1118,7 +1118,7 @@ async function uploadVault(){
     $('vaultProgress').style.display='none';
     toast('✅ به آرشیو آنلاین آپلود شد'); playSound();
     // also save locally for offline view
-    let vaultLocal=JSON.parse(localStorage.getItem('hy_vault')||'[]');
+    let vaultLocal=readArray('hy_vault');
     vaultLocal.unshift({id:Date.now(),title,url, name:file.name, date:new Date().toISOString(), type:file.type});
     localStorage.setItem('hy_vault', JSON.stringify(vaultLocal));
     $('vaultTitle').value=''; input.value=''; $('vaultPreview').innerHTML='';
@@ -1127,7 +1127,7 @@ async function uploadVault(){
     $('vaultProgress').style.display='none';
     console.error(e);
     // fallback: save locally only
-    let vaultLocal=JSON.parse(localStorage.getItem('hy_vault')||'[]');
+    let vaultLocal=readArray('hy_vault');
     const reader=new FileReader();
     reader.onload=()=>{
       vaultLocal.unshift({id:Date.now(),title,url:reader.result, name:file.name, date:new Date().toISOString(), type:file.type, local:true});
@@ -1149,7 +1149,7 @@ async function loadVault(){
     }
   }catch(e){}
   // Merge with local
-  const localDocs=JSON.parse(localStorage.getItem('hy_vault')||'[]');
+  const localDocs=readArray('hy_vault');
   if(docs.length===0 && localDocs.length===0){
     listEl.innerHTML='<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><b>آرشیوی ندارید</b><p>عکس فاکتور، رسید یا قرارداد را روی همین گوشی ذخیره کن.</p></div>';
     return;
@@ -1288,23 +1288,36 @@ function render(){
 }
 function esc(s){return String(s||'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function backup(){
-  if(tx.length===0 && customers.length===0){ toast('داده‌ای برای پشتیبان‌گیری وجود ندارد','error'); return; }
-  let blob=new Blob([JSON.stringify({version:1,tx,customers,products,isPro},null,2)],{type:'application/json'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='hesabyar-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);
+  const reminders=readArray('hy_reminders'), vault=readArray('hy_vault');
+  if(tx.length===0 && customers.length===0 && products.length===0 && reminders.length===0 && vault.length===0){
+    toast('داده‌ای برای پشتیبان‌گیری وجود ندارد','error'); return;
+  }
+  const payload={version:2,tx,customers,products,reminders,vault,budget:localStorage.getItem('hy_budget')};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='hesabyar-backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   toast('فایل پشتیبان دانلود شد ✓');
 }
 function restore(e){
-  let f=e.target.files[0];if(!f)return;
-  let r=new FileReader();r.onload=()=>{
+  const f=e.target.files&&e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
     try{
-      let d=JSON.parse(r.result);
-      if(!Array.isArray(d.tx)||!Array.isArray(d.customers))throw 0;
-      tx=d.tx;customers=d.customers;
-      if(Array.isArray(d.products)) products=d.products;
-      // Never restore Pro entitlement from an editable backup file.
-      save();toast('اطلاعات با موفقیت بازیابی شد ✓');
-    }catch(_){ toast('فایل پشتیبان معتبر نیست','error'); }
-  };r.readAsText(f);e.target.value='';
+      const d=JSON.parse(r.result);
+      if(!d || !Array.isArray(d.tx) || !Array.isArray(d.customers)) throw new Error('invalid backup');
+      tx=d.tx; customers=d.customers; products=Array.isArray(d.products)?d.products:[];
+      localStorage.setItem('hy_reminders',JSON.stringify(Array.isArray(d.reminders)?d.reminders:[]));
+      localStorage.setItem('hy_vault',JSON.stringify(Array.isArray(d.vault)?d.vault:[]));
+      if(d.budget===null || typeof d.budget==='string'){
+        if(d.budget===null) localStorage.removeItem('hy_budget'); else localStorage.setItem('hy_budget',d.budget);
+      }
+      // Pro entitlement is never restored from an editable backup file.
+      save(); toast('اطلاعات و یادآورها با موفقیت بازیابی شد ✓');
+    }catch(_){toast('فایل پشتیبان معتبر نیست','error');}
+  };
+  r.onerror=()=>toast('خواندن فایل پشتیبان ناموفق بود','error');
+  r.readAsText(f); e.target.value='';
 }
 window._onBackPressed = function(){
   const modalEl=document.getElementById('modal');
