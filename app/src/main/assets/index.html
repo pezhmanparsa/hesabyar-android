@@ -671,14 +671,14 @@ button,input,select{font:inherit}
 const SUPABASE_URL='';
 const SUPABASE_ANON='';
 let supabaseClient=null;
-function initSupabase(){ try{ if(window.supabase && window.supabase.createClient){ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON); console.log('supabase ready'); } }catch(e){ console.log('supabase init fail',e) } }
-// Cloud sync is disabled in this build; do not reference an uninitialized queue.
-setTimeout(initSupabase, 2000);
+function initSupabase(){ /* Cloud sync is intentionally disabled until a secure backend is configured. */ }
+
 
 const $=id=>document.getElementById(id);
-let tx=JSON.parse(localStorage.getItem('hy_tx')||'[]');
-let customers=JSON.parse(localStorage.getItem('hy_customers')||'[]');
-let products=JSON.parse(localStorage.getItem('hy_products')||'[]');
+const readArray=(key)=>{try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[]}catch(_){return[]}};
+let tx=readArray('hy_tx');
+let customers=readArray('hy_customers');
+let products=readArray('hy_products');
 let isPro=false; // Pro stays locked until verified store billing is integrated.
 let currentFilter='all';
 let lastBack=0;
@@ -1073,7 +1073,7 @@ function addReminder(){
   if(!t||!d){toast('عنوان و تاریخ را وارد کن — تاریخ میلادی یا شمسی','error');return}
   const trigger=new Date(d+'T09:00:00').getTime();
   if(!Number.isFinite(trigger)||trigger<=Date.now()){toast('برای اعلان، تاریخ آینده انتخاب کن','error');return}
-  const id=Date.now();
+  const id=(Date.now()%2000000000)|0;
   let arr=JSON.parse(localStorage.getItem('hy_reminders')||'[]'); arr.unshift({id,title:t,date:d,phone}); localStorage.setItem('hy_reminders',JSON.stringify(arr));
   if(window.AndroidBridge&&AndroidBridge.scheduleReminder) AndroidBridge.scheduleReminder(id,t,trigger);
   closeModal(); toast('یادآور ثبت شد؛ اعلان ساعت ۹ صبح تنظیم شد ✓'); playSound(); openReminder();
