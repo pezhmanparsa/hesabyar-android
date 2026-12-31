@@ -579,7 +579,6 @@ let products=JSON.parse(localStorage.getItem('hy_products')||'[]');
 let isPro=JSON.parse(localStorage.getItem('hy_pro')||'false');
 let currentFilter='all';
 let lastBack=0;
-const fmt=n=>Number(n||0).toLocaleString('fa-IR')+' تومان';
 const fmtNumber=n=>{
   const cur=localStorage.getItem('hy_currency')||'toman';
   let num=Number(n||0);
