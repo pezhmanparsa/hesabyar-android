@@ -11,6 +11,9 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.WebSettings
 import android.webkit.JavascriptInterface
+import android.content.Context
+import android.print.PrintAttributes
+import android.print.PrintManager
 
 class MainActivity : Activity() {
   private lateinit var web: WebView
@@ -42,6 +45,24 @@ class MainActivity : Activity() {
     @JavascriptInterface fun verifyPurchase(): Boolean {
       // No store billing SDK/signature verification is configured yet.
       return false
+    }
+    @JavascriptInterface fun printPage() {
+      runOnUiThread {
+        try {
+          val manager = getSystemService(Context.PRINT_SERVICE) as PrintManager
+          val adapter = web.createPrintDocumentAdapter("hesabyar-report")
+          manager.print(
+            "حسابیار",
+            adapter,
+            PrintAttributes.Builder()
+              .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+              .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+              .build()
+          )
+        } catch (e: Exception) {
+          Toast.makeText(this@MainActivity, "خطا در آماده‌سازی چاپ: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+      }
     }
     @JavascriptInterface fun openMyketPayment() { openStore("myket") }
     @JavascriptInterface fun openBazaarPayment() { openStore("bazaar") }
