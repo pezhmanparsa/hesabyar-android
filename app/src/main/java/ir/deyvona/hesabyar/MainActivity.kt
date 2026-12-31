@@ -28,12 +28,14 @@ class MainActivity : Activity() {
 
   private fun enableImmersive() {
     try {
-      window.statusBarColor = Color.TRANSPARENT
+      // Safe immersive: keep status bar visible but dark, hide only via sticky flag
+      window.statusBarColor = Color.parseColor("#080e1e")
       window.navigationBarColor = Color.parseColor("#080e1e")
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         window.setDecorFitsSystemWindows(false)
+        // Do NOT hide statusBars here - that was crashing on some ROMs and hiding battery/time
+        // Only ensure transient swipe behavior if already hidden by system
         window.insetsController?.let { controller ->
-          controller.hide(WindowInsets.Type.statusBars())
           controller.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
       } else {
@@ -41,10 +43,6 @@ class MainActivity : Activity() {
         window.decorView.systemUiVisibility = (
           View.SYSTEM_UI_FLAG_LAYOUT_STABLE
           or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-          or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-          or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-          or View.SYSTEM_UI_FLAG_FULLSCREEN
-          or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
         )
       }
     } catch (_: Exception) {}
@@ -55,19 +53,24 @@ class MainActivity : Activity() {
     enableImmersive()
     web = WebView(this)
     web.setBackgroundColor(Color.parseColor("#080e1e"))
-    // Make WebView draw under status bar with padding for header
     web.fitsSystemWindows = false
-    // Add top padding equal to status bar height via JS/CSS will handle, but we ensure content under
     web.settings.apply {
       javaScriptEnabled = true
       domStorageEnabled = true
       allowFileAccess = true
       allowContentAccess = true
+      allowFileAccessFromFileURLs = true
+      allowUniversalAccessFromFileURLs = true
       cacheMode = WebSettings.LOAD_DEFAULT
       defaultTextEncodingName = "utf-8"
+      mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
     }
     web.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
-    web.webViewClient = WebViewClient()
+    web.webViewClient = object : WebViewClient() {
+      override fun onReceivedError(view: WebView?, errorCode: Int, description: String?, failingUrl: String?) {
+        super.onReceivedError(view, errorCode, description, failingUrl)
+      }
+    }
     web.webChromeClient = WebChromeClient()
     setContentView(web)
     web.loadUrl("file:///android_asset/index.html")
@@ -84,6 +87,7 @@ class MainActivity : Activity() {
       super.onBackPressed()
       return
     }
+    // Let WebView handle back via JS, fallback to native back
     web.evaluateJavascript(
       """
       (function() {
@@ -98,7 +102,12 @@ class MainActivity : Activity() {
         }
       })()
       """.trimIndent()
-    ) { _ ->
+    ) { res ->
+      if (res != null && res.contains("no-handler")) {
+        runOnUiThread {
+          if (web.canGoBack()) web.goBack() else super.onBackPressed()
+        }
+      }
     }
   }
 }

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080e1e">
 <title>حسابیار | دیونا</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>window._sbLoaded=false;window._sbQueue=[];</script><script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window._sbLoaded=true;window._sbQueue.forEach(function(f){try{f()}catch(e){}});" onerror="console.log('supabase CDN offline - app works offline')"></script>
 <script>
 // Jalali helpers — inline (from jalaali-js) for offline Shamsi dates
 function div(a,b){return Math.floor(a/b)}
@@ -645,11 +645,13 @@ button,input,select{font:inherit}
 <div class="toast-wrap" id="toastWrap"></div>
 
 <script>
-// Supabase init for online vault
+// Supabase init for online vault — non-blocking (offline-first, app boots even without net)
 const SUPABASE_URL='https://pllpzuketsamtpirftnx.supabase.co';
 const SUPABASE_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBsbHB6dWtldHNhbXRwaXJmdG54Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2ODU0MzIsImV4cCI6MjExNDI2MTQzMn0.c3tD8v6Ek17vgXMw-xmD9kW6JbW6jSA2S10uqIg399g';
 let supabaseClient=null;
-try{ supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON); }catch(e){ console.log('supabase init fail',e) }
+function initSupabase(){ try{ if(window.supabase && window.supabase.createClient){ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON); console.log('supabase ready'); } }catch(e){ console.log('supabase init fail',e) } }
+if(window._sbLoaded) initSupabase(); else window._sbQueue.push(initSupabase);
+setTimeout(initSupabase, 2000); // retry after CDN loads
 
 const $=id=>document.getElementById(id);
 let tx=JSON.parse(localStorage.getItem('hy_tx')||'[]');
