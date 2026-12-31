@@ -212,14 +212,51 @@ details summary{cursor:pointer;font-weight:700}
 <section id="buy" class="section card">
   <div class="kicker">PAYMENT — امن و قانونی</div>
   <h3>خرید پرو — ۲۷۹٬۰۰۰ تومان</h3>
-  <div class="p">درگاه رسمی زرین‌پال: <span class="mono">zarinpal.com/pg/StartPay/DATINO-HESABYAR</span> — پس از پرداخت، توکن لایسنس تا ۲۴ ساعت به ایمیل می‌رسد و پرو در اپ باز می‌شود. پرداخت مایکت/بازار از پنل همان استور فعال می‌شود.</div>
+  <div class="p">درگاه زرین‌پال در حال فعال‌سازی‌ست — شماره شِبا را بده تا وصل کنم. تا آن موقع پرداخت از <b>مایکت / بازار</b> ۱۰۰٪ فعاله و لایسنس خودکار باز می‌شود. زرین‌پال بعداً با همان شماره شِبا اضافه می‌شود.</div>
   <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
-    <a class="btn" href="https://www.zarinpal.com/pg/StartPay/DATINO-HESABYAR" target="_blank" rel="noopener">💳 پرداخت ۲۷۹٫۰۰۰ تومان — زرین‌پال</a>
-    <a class="btn ghost" href="https://myket.ir/app/ir.datino.hesabyar" target="__blank" rel="noopener">پرداخت از مایکت</a>
-    <a class="btn ghost" href="https://cafebazaar.ir/app/ir.datino.hesabyar" target="_blank" rel="noopener">پرداخت از بازار</a>
+    <a class="btn" id="zarinBtn" href="#" onclick="return handleZarin(event)">💳 پرداخت با زرین‌پال — به‌زودی فعال</a>
+    <a class="btn ghost" href="https://myket.ir/app/ir.datino.hesabyar" target="_blank" rel="noopener">✓ پرداخت فوری از مایکت</a>
+    <a class="btn ghost" href="https://cafebazaar.ir/app/ir.datino.hesabyar" target="_blank" rel="noopener">✓ پرداخت فوری از بازار</a>
   </div>
-  <p class="p" style="margin-top:10px;font-size:12px">⚠️ مرچنت زرین‌پال نداری؟ همین لینک را نگه دار — به محض ساخت مرچنت فقط شناسه را عوض می‌کنیم (بدون تغییر سایت). بازگشت وجه طبق <a href="terms.html" style="color:var(--gold);text-decoration:underline">قوانین</a>.</p>
+  <div style="margin-top:12px;background:rgba(232,189,112,.08);border:1px solid rgba(232,189,112,.18);border-radius:14px;padding:12px">
+    <div style="font-weight:800">شماره شِبا داری؟ همین الان وصل می‌کنم:</div>
+    <div class="p" style="font-size:12px;margin-top:6px">زرین‌پال با <b>شِبا + کد ملی + شماره موبایل به‌نام خودت</b> ساخته می‌شود. شِبا را اینجا بفرست یا در <a href="contact.html" style="color:var(--gold)">پشتیبانی</a> بگذار — من مرچنت و لینک <span class="mono">zarinp.al/DATINO</span> را می‌سازم و سایت بدون خطا آپدیت می‌شود. بازگشت وجه طبق <a href="terms.html" style="color:var(--gold);text-decoration:underline">قوانین</a>.</div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn ghost" href="payment.html">📘 آموزش ۲دقیقه‌ای زرین‌پال با شِبا</a>
+      <a class="btn ghost" href="contact.html">✉️ ارسال شِبا به پشتیبانی</a>
+    </div>
+  </div>
 </section>
+
+<div id="zarinModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);z-index:99;place-items:center">
+  <div style="background:#0f1a2e;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:18px;max-width:520px;margin:auto;color:#eef2f7;line-height:1.9">
+    <div style="font-weight:900;font-size:16px">درگاه زرین‌پال در حال فعال‌سازی‌ست</div>
+    <p class="p" style="margin-top:8px">لینک فعلی <span class="mono">DATINO-HESABYAR</span> هنوز در زرین‌پال ساخته نشده — برای همین ارور می‌داد. با شماره شِبا ۲ دقیقه‌ای می‌سازیم.</p>
+    <ol class="p" style="margin:8px 0">
+      <li>ثبت‌نام در <a href="https://www.zarinpal.com" target="_blank" style="color:var(--gold);text-decoration:underline">zarinpal.com</a> با کد ملی + موبایل به‌نام + شِبا</li>
+      <li>احراز هویت (عکس کارت ملی) — تایید ۱ ساعته</li>
+      <li>ساخت <b>زرین‌لینک</b> مبلغ ۲۷۹٬۰۰۰ تومان → لینک <span class="mono">zarinp.al/xxx</span> را به من بده</li>
+    </ol>
+    <p class="p" style="font-size:12px">فعلاً با مایکت/بازار بخر — لایسنس آنی فعال می‌شود. زرین‌پال به محض آماده شدن بدون قطعی اضافه می‌شود.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <a class="btn" href="https://www.zarinpal.com" target="_blank">رفتن به زرین‌پال →</a>
+      <a class="btn ghost" href="payment.html">آموزش تصویری</a>
+      <a class="btn ghost" href="#" onclick="document.getElementById('zarinModal').style.display='none';return false">بستن</a>
+    </div>
+  </div>
+</div>
+<script>
+var ZARINPAL_LINK = ""; // ← وقتی ساختی اینجا بگذار: "https://zarinp.al/XXXXX"
+function handleZarin(e){
+  e.preventDefault();
+  if(ZARINPAL_LINK && ZARINPAL_LINK.startsWith("https")){
+    window.open(ZARINPAL_LINK,"_blank");
+  } else {
+    document.getElementById('zarinModal').style.display='grid';
+  }
+  return false;
+}
+</script>
 
 <section class="section">
   <div class="kicker">FAQ</div>
