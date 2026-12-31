@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#080e1e">
 <title>حسابیار | AVENTA GROUP</title>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<!-- فونت سیستمی برای اجرای مستقل و بدون درخواست به سرویس خارجی -->
 <script>window.__STORE__="__STORE_PLACEHOLDER__"; window.__STORE_LOCKED__=true;</script>
-<script>window._sbLoaded=false;window._sbQueue=[];</script><script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window._sbLoaded=true;window._sbQueue.forEach(function(f){try{f()}catch(e){}});" onerror="console.log('supabase CDN offline - app works offline')"></script>
+<!-- همگام‌سازی ابری تا زمان راه‌اندازی امن سرویس، بارگیری نمی‌شود. -->
 <script>
 // Jalali helpers — inline (from jalaali-js) for offline Shamsi dates
 function div(a,b){return Math.floor(a/b)}
@@ -509,8 +509,8 @@ button,input,select{font:inherit}
       <div class="stat" style="grid-column:span 2"><div class="stat-head"><div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><span class="stat-trend">کل</span></div><div class="stat-label">تعداد فروش</div><div class="stat-value" id="rCount">۰</div><div class="stat-bar blue"><i></i></div></div>
     </div>
     <div class="panel" style="margin-top:12px">
-      <div class="panel-header"><div class="panel-icon gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div class="panel-title">خروجی حرفه‌ای</div><div class="panel-sub">Excel و PDF برای حسابدار</div></div></div>
-      <div style="display:flex;gap:8px;margin-top:12px"><button class="secondary" style="flex:1" onclick="exportExcel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Excel</button><button class="secondary" style="flex:1" onclick="checkPro(()=>exportPDF())">PDF حرفه‌ای 🔒</button></div>
+      <div class="panel-header"><div class="panel-icon gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div class="panel-title">خروجی حرفه‌ای</div><div class="panel-sub">گزارش CSV و چاپ / ذخیره PDF</div></div></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="secondary" style="flex:1" onclick="exportExcel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> CSV</button><button class="secondary" style="flex:1" onclick="exportPDF()">چاپ / ذخیره PDF</button></div>
     </div>
   </section>
 
@@ -613,7 +613,7 @@ button,input,select{font:inherit}
         <div class="settings-list">
           <div class="settings-row" onclick="backup()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#34d399,#059669)">⬇</div><div class="settings-row-text"><div class="settings-row-title">دریافت پشتیبان JSON</div><div class="settings-row-sub">انتقال به گوشی جدید — مثل پارمیس</div></div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
           <div class="settings-row" onclick="document.getElementById('restoreFile').click()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#6ea8ff,#4a7de0)">⬆</div><div class="settings-row-text"><div class="settings-row-title">بازیابی از فایل</div><div class="settings-row-sub">انتخاب فایل .json — ادغام امن</div></div><div class="settings-row-value">JSON</div><input id="restoreFile" type="file" accept=".json,application/json" hidden onchange="restore(event)"></div>
-          <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#f0ce8b,#d9a94f)">☁️</div><div class="settings-row-text"><div class="settings-row-title">پشتیبان ابری خودکار</div><div class="settings-row-sub">Supabase — هرشب ساعت ۲ (پرو)</div></div><div class="switch" onclick="this.classList.toggle('on');toast(this.classList.contains('on')?'بکاپ ابری فعال شد':'خاموش شد')"><i></i></div></div>
+          <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#f0ce8b,#d9a94f)">☁️</div><div class="settings-row-text"><div class="settings-row-title">پشتیبان ابری خودکار</div><div class="settings-row-sub">هنوز راه‌اندازی نشده؛ فعلاً از فایل پشتیبان استفاده کنید.</div></div><div class="switch" style="opacity:.45;pointer-events:none" title="در نسخه فعلی غیرفعال است"><i></i></div></div>
           <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#a78bfa,#7c5ce0)">🔒</div><div class="settings-row-text"><div class="settings-row-title">حالت خصوصی</div><div class="settings-row-sub">مخفی کردن مبالغ — ••••••</div></div><div class="switch" onclick="this.classList.toggle('on');toast('حریم خصوصی '+(this.classList.contains('on')?'فعال':'خاموش'))"><i></i></div></div>
         </div>
         <div class="danger-zone">
@@ -709,7 +709,7 @@ function showOnboarding(){
   +'<button class="primary" style="margin-top:14px" onclick="closeModal();toast(\'شروع کن ✨\')">بزن بریم</button>');
 }
 function showPrivacy(){
-  modal('<h3>حریم خصوصی</h3><p style="color:#8ea0b8;font-size:12.5px;line-height:1.9">حسابیار <b style="color:#fff">کاملاً آفلاین</b> است — داده‌هات فقط روی گوشی خودت می‌مونه (localStorage + فایل پشتیبان). آرشیو اسناد در این نسخه فقط روی همین گوشی ذخیره می‌شود و همگام‌سازی ابری فعال نیست. هیچ ردیابی تبلیغاتی، هیچ فروش داده.<br><br>مجوزها: اینترنت (برای بکاپ ابری اختیاری)، ویبره (بازخورد لمسی)، نوتیفیکیشن (یادآور قسط — به‌زودی).<br>پشتیبانی: support@aventa-group.ir · <a href=\"https://aventa-group.ir/privacy\" target=\"_blank\" style=\"color:var(--gold)\">aventa-group.ir/privacy</a><br>حذف داده: تنظیمات → داده → حذف همه — یک‌تپ پاک می‌شه.</p><button class=\"primary\" onclick=\"closeModal()\">متوجه شدم ✓</button>');
+  modal('<h3>حریم خصوصی</h3><p style="color:#8ea0b8;font-size:12.5px;line-height:1.9">حسابیار برای ثبت و نگهداری اطلاعات از حافظه داخلی برنامه استفاده می‌کند و داده‌های ثبت‌شده به‌صورت محلی روی گوشی نگهداری می‌شوند. همگام‌سازی ابری، ارسال پیامک و اعلان خودکار در نسخه فعلی فعال نیستند. برای تهیه نسخه پشتیبان، از گزینه فایل JSON استفاده کنید. هنگام باز کردن لینک فروشگاه یا لینک‌های اینترنتی، اتصال اینترنت استفاده می‌شود.<br><br>مجوزها: اینترنت (باز کردن لینک‌های فروشگاه)، ویبره (بازخورد لمسی)، اعلان‌ها (در نسخه فعلی اعلان خودکار ارائه نمی‌شود).<br>پشتیبانی: support@aventa-group.ir<br>حذف داده: تنظیمات → داده → حذف همه — پیش از حذف، فایل پشتیبان تهیه کنید.</p><button class=\"primary\" onclick=\"closeModal()\">متوجه شدم ✓</button>');
 }
 // Theme & Sound init — with new profile + row sync (benchmarked from iOS/Material)
 (function initPrefs(){
@@ -1009,16 +1009,15 @@ function openInvoice(){
 function createInvoice(){
   const amt=parseFloat(toEnglishNumber(String($('invAmount').value||'0').replace(/,/g,'')))||0; if(amt<=0){toast('مبلغ معتبر وارد کنید','error');return}
   tx.unshift({id:Date.now(),type:'sale',desc:$('invDesc').value.trim()||'فاکتور',buyer:$('invCustomer').value,amount:amt,date:new Date().toISOString()});
-  save();closeModal();toast('فاکتور ثبت و پیامک یادآور ارسال شد 📲'); playSound();
+  save();closeModal();toast('فاکتور با موفقیت ثبت شد ✓'); playSound();
 }
 function exportExcel(){
   if(tx.length===0){toast('داده‌ای برای خروجی وجود ندارد','error');return}
   let csv='شرح,نوع,مبلغ,تاریخ شمسی,مشتری\n'+tx.map(t=>[esc(t.desc),t.type==='sale'?'فروش':'هزینه',t.amount,toShamsi(t.date),esc(t.buyer||'')].join(',')).join('\n');
   let blob=new Blob([csv],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hesabyar-report.csv';a.click();URL.revokeObjectURL(a.href);
-  toast('فایل Excel دانلود شد ✓');
+  toast('فایل CSV گزارش دانلود شد ✓');
 }
 function exportPDF(){
-  if(!isPro){openPremium();return}
   try{
     if(window.AndroidBridge && AndroidBridge.printPage){ AndroidBridge.printPage(); return; }
     window.print();
