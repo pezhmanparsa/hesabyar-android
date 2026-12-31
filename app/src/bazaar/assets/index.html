@@ -668,8 +668,8 @@ button,input,select{font:inherit}
 
 <script>
 // Supabase init for online vault — non-blocking (offline-first, app boots even without net)
-const SUPABASE_URL='https://pllpzuketsamtpirftnx.supabase.co';
-const SUPABASE_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBsbHB6dWtldHNhbXRwaXJmdG54Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2ODU0MzIsImV4cCI6MjExNDI2MTQzMn0.c3tD8v6Ek17vgXMw-xmD9kW6JbW6jSA2S10uqIg399g';
+const SUPABASE_URL='';
+const SUPABASE_ANON='';
 let supabaseClient=null;
 function initSupabase(){ try{ if(window.supabase && window.supabase.createClient){ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON); console.log('supabase ready'); } }catch(e){ console.log('supabase init fail',e) } }
 if(window._sbLoaded) initSupabase(); else window._sbQueue.push(initSupabase);
@@ -679,7 +679,7 @@ const $=id=>document.getElementById(id);
 let tx=JSON.parse(localStorage.getItem('hy_tx')||'[]');
 let customers=JSON.parse(localStorage.getItem('hy_customers')||'[]');
 let products=JSON.parse(localStorage.getItem('hy_products')||'[]');
-let isPro=JSON.parse(localStorage.getItem('hy_pro')||'false');
+let isPro=false; // Pro stays locked until verified store billing is integrated.
 let currentFilter='all';
 let lastBack=0;
 const fmtNumber=n=>{
@@ -948,10 +948,10 @@ function verifyPurchase(){
   // 2) Not verified -> do NOT activate
   var store = localStorage.getItem('hy_payment_store') || 'فروشگاه';
   var storeFa = store==='bazaar' ? 'کافه‌بازار' : store==='myket' ? 'مایکت' : store;
-  modal('<h3>پرداخت یافت نشد</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.9">هنوز پرداختی برای <b style="color:#fff">'+storeFa+'</b> ثبت نشده.<br>اگر پرداخت کردید، ۱ دقیقه صبر کنید و دوباره «بررسی پرداخت» بزنید.<br><br><span style="font-size:11px;color:var(--muted)">نکته فنی: برای تایید خودکار، کلید RSA مایکت/بازار باید در MainActivity قرار گیرد (TODO). فعلا تایید دستی پس از ۵ دقیقه از درگاه فعال می‌شود.</span></p><button class="primary" onclick="verifyPurchase()">🔄 بررسی دوباره</button><button class="secondary" style="margin-top:8px;background:transparent;border:1px dashed rgba(255,255,255,.12);color:var(--muted);font-size:11px" onclick="if(Date.now() - Number(localStorage.getItem(\'hy_payment_pending\')||0) > 300000){ confirmBuyReal(); } else { toast(\'هنوز ۵ دقیقه از درخواست پرداخت نگذشته — لطفا صبر کنید\',\'error\') }">گذشت ۵ دقیقه — فعال‌سازی اضطراری (تست)</button><button class="secondary" style="margin-top:8px" onclick="closeModal()">بستن</button>');
+  modal('<h3>پرداخت هنوز تأیید نشده</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.9">فعال‌سازی نسخه پرو تا زمان اتصال و تأیید رسمی خرید از طریق درگاه فروشگاه انجام نمی‌شود. اگر مبلغی پرداخت کرده‌اید، رسید را نگه دارید و با پشتیبانی فروشگاه پیگیری کنید.</p><button class="primary" onclick="closeModal()">متوجه شدم</button>');
 }
 function confirmBuy(){ verifyPurchase(); }
-function confirmBuyReal(){ isPro=true; savePro(); try{ if(window.AndroidBridge) { localStorage.setItem('hy_pro_native','true'); } }catch(_){} closeModal(); toast('🎉 تبریک! حسابیار پرو فعال شد'); playSound(); render(); }
+function confirmBuyReal(){ toast('فعال‌سازی پرو فقط پس از تأیید رسمی پرداخت امکان‌پذیر است.'); }
 function openSale(){
   if(!isPro && tx.length>=50){ toast('سقف ۵۰ تراکنش نسخه رایگان پر شد — ارتقا به پرو','error'); openPremium(); return; }
   modal('<h3>ثبت فروش جدید</h3><p style="color:#8ea0b8;font-size:12px;margin:-4px 0 14px">عدد را بزنید، کاما خودکار اضافه می‌شود — مثلاً 10000 می‌شود 10,000</p>'+
@@ -1332,7 +1332,7 @@ function restore(e){
       if(!Array.isArray(d.tx)||!Array.isArray(d.customers))throw 0;
       tx=d.tx;customers=d.customers;
       if(Array.isArray(d.products)) products=d.products;
-      if(typeof d.isPro==='boolean') { isPro=d.isPro; savePro(); }
+      // Never restore Pro entitlement from an editable backup file.
       save();toast('اطلاعات با موفقیت بازیابی شد ✓');
     }catch(_){ toast('فایل پشتیبان معتبر نیست','error'); }
   };r.readAsText(f);e.target.value='';
