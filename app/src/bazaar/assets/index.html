@@ -672,8 +672,8 @@ const SUPABASE_URL='';
 const SUPABASE_ANON='';
 let supabaseClient=null;
 function initSupabase(){ try{ if(window.supabase && window.supabase.createClient){ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON); console.log('supabase ready'); } }catch(e){ console.log('supabase init fail',e) } }
-if(window._sbLoaded) initSupabase(); else window._sbQueue.push(initSupabase);
-setTimeout(initSupabase, 2000); // retry after CDN loads
+// Cloud sync is disabled in this build; do not reference an uninitialized queue.
+setTimeout(initSupabase, 2000);
 
 const $=id=>document.getElementById(id);
 let tx=JSON.parse(localStorage.getItem('hy_tx')||'[]');
