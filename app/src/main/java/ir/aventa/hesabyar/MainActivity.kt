@@ -14,51 +14,81 @@ import android.webkit.JavascriptInterface
 import android.content.Context
 import android.print.PrintAttributes
 import android.print.PrintManager
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.os.SystemClock
+import android.app.Notification
+import android.content.BroadcastReceiver
 
 class MainActivity : Activity() {
   private lateinit var web: WebView
+  private val channelId = "hesabyar_reminders"
 
   inner class AndroidBridge {
     @JavascriptInterface fun exitApp() { runOnUiThread { finish() } }
-    @JavascriptInterface fun showToast(msg: String) {
-      runOnUiThread { Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show() }
+    @JavascriptInterface fun showToast(msg: String) { runOnUiThread { Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show() } }
+    @JavascriptInterface fun getStore(): String = try { BuildConfig.STORE } catch(_: Exception){ "general" }
+    @JavascriptInterface fun getStoreUrl(): String = try { BuildConfig.STORE_URL } catch(_: Exception){ "" }
+    @JavascriptInterface fun getStoreNameFa(): String = try { BuildConfig.STORE_NAME_FA } catch(_: Exception){ "فروشگاه" }
+    @JavascriptInterface fun getInstaller(): String = try { packageManager.getInstallerPackageName(packageName) ?: "unknown" } catch(_: Exception){ "unknown" }
+    @JavascriptInterface fun getVersion(): String = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.1" } catch(_: Exception){ "1.0.1" }
+    @JavascriptInterface fun isProPurchased(): Boolean = getSharedPreferences("hesabyar_prefs", MODE_PRIVATE).getBoolean("isPro", false)
+    @JavascriptInterface fun verifyPurchase(): Boolean = false
+
+    @JavascriptInterface fun scheduleReminder(id: Int, title: String, triggerAtMillis: Long) {
+      runOnUiThread {
+        try {
+          if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 701)
+          }
+          val intent = Intent(this@MainActivity, ReminderReceiver::class.java).apply {
+            putExtra("title", title)
+            putExtra("id", id)
+          }
+          val pending = PendingIntent.getBroadcast(this@MainActivity, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+          val alarm = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+          alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pending)
+          Toast.makeText(this@MainActivity, "اعلان سررسید برای ساعت ۹ صبح تنظیم شد", Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+          Toast.makeText(this@MainActivity, "تنظیم اعلان ناموفق بود: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+      }
     }
-    @JavascriptInterface fun getStore(): String {
-      return try { BuildConfig.STORE } catch(_: Exception){ "general" }
+
+    @JavascriptInterface fun cancelReminder(id: Int) {
+      try {
+        val intent = Intent(this@MainActivity, ReminderReceiver::class.java)
+        val pending = PendingIntent.getBroadcast(this@MainActivity, id, intent, PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
+        if (pending != null) {
+          (getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending)
+          pending.cancel()
+        }
+      } catch (_: Exception) {}
     }
-    @JavascriptInterface fun getStoreUrl(): String {
-      return try { BuildConfig.STORE_URL } catch(_: Exception){ "" }
+
+    @JavascriptInterface fun openSms(phone: String, body: String) {
+      runOnUiThread {
+        try {
+          val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(phone)))
+          intent.putExtra("sms_body", body)
+          startActivity(intent)
+        } catch (e: Exception) {
+          Toast.makeText(this@MainActivity, "برنامه پیامک در دسترس نیست", Toast.LENGTH_SHORT).show()
+        }
+      }
     }
-    @JavascriptInterface fun getStoreNameFa(): String {
-      return try { BuildConfig.STORE_NAME_FA } catch(_: Exception){ "فروشگاه" }
-    }
-    @JavascriptInterface fun getInstaller(): String {
-      return try { packageManager.getInstallerPackageName(packageName) ?: "unknown" } catch(_: Exception){ "unknown" }
-    }
-    @JavascriptInterface fun getVersion(): String {
-      return try { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.1" } catch(_: Exception){ "1.0.1" }
-    }
-    @JavascriptInterface fun isProPurchased(): Boolean {
-      val prefs = getSharedPreferences("hesabyar_prefs", MODE_PRIVATE)
-      return prefs.getBoolean("isPro", false)
-    }
-    @JavascriptInterface fun verifyPurchase(): Boolean {
-      // No store billing SDK/signature verification is configured yet.
-      return false
-    }
+
     @JavascriptInterface fun printPage() {
       runOnUiThread {
         try {
           val manager = getSystemService(Context.PRINT_SERVICE) as PrintManager
-          val adapter = web.createPrintDocumentAdapter("hesabyar-report")
-          manager.print(
-            "حسابیار",
-            adapter,
-            PrintAttributes.Builder()
-              .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
-              .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
-              .build()
-          )
+          manager.print("حسابیار", web.createPrintDocumentAdapter("hesabyar-report"),
+            PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).setMinMargins(PrintAttributes.Margins.NO_MARGINS).build())
         } catch (e: Exception) {
           Toast.makeText(this@MainActivity, "خطا در آماده‌سازی چاپ: ${e.message}", Toast.LENGTH_LONG).show()
         }
@@ -72,94 +102,71 @@ class MainActivity : Activity() {
   private fun openStore(which: String) {
     runOnUiThread {
       try {
-        // Flavor-enforced: bazaar flavor can ONLY open bazaar, myket only myket
-        val storeUrl = try { BuildConfig.STORE_URL } catch(_: Exception){ "" }
-        val schemeUrl = try { BuildConfig.STORE_SCHEME } catch(_: Exception){ "" }
-        val storePkg = try { BuildConfig.STORE_PKG } catch(_: Exception){ "" }
-        val storeFa = try { BuildConfig.STORE_NAME_FA } catch(_: Exception){ "" }
+        val storeUrl = BuildConfig.STORE_URL
+        val schemeUrl = BuildConfig.STORE_SCHEME
+        val storePkg = BuildConfig.STORE_PKG
+        val storeFa = BuildConfig.STORE_NAME_FA
         if (storeUrl.isEmpty() || schemeUrl.isEmpty()) { Toast.makeText(this, "خطا: فروشگاه تعریف نشده", Toast.LENGTH_SHORT).show(); return@runOnUiThread }
-
         var opened = false
-        // 1) scheme with store package
-        try {
-          val i = Intent(Intent.ACTION_VIEW, Uri.parse(schemeUrl))
-          i.setPackage(storePkg)
-          i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-          startActivity(i); opened = true
-        } catch (_: Exception) {}
-        // 2) scheme without package
-        if (!opened) {
-          try {
-            val i = Intent(Intent.ACTION_VIEW, Uri.parse(schemeUrl))
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            startActivity(i); opened = true
-          } catch (_: Exception) {}
-        }
-        // 3) web URL (flavor-specific, never cross-store)
-        if (!opened) {
-          try {
-            val i = Intent(Intent.ACTION_VIEW, Uri.parse(storeUrl))
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            startActivity(i); opened = true
-          } catch (_: Exception) {}
-        }
+        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(schemeUrl)).setPackage(storePkg)); opened = true } catch (_: Exception) {}
+        if (!opened) try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(schemeUrl))); opened = true } catch (_: Exception) {}
+        if (!opened) try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(storeUrl))); opened = true } catch (_: Exception) {}
         if (!opened) Toast.makeText(this, "فروشگاه یافت نشد", Toast.LENGTH_SHORT).show()
         else Toast.makeText(this, "در حال باز کردن $storeFa...", Toast.LENGTH_SHORT).show()
-      } catch (e: Exception) {
-        Toast.makeText(this, "خطا: ${e.message}", Toast.LENGTH_LONG).show()
-      }
+      } catch (e: Exception) { Toast.makeText(this, "خطا: ${e.message}", Toast.LENGTH_LONG).show() }
     }
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    try {
-      window.statusBarColor = Color.parseColor("#080e1e")
-      window.navigationBarColor = Color.parseColor("#080e1e")
-    } catch (_: Exception) {}
-
-    web = WebView(this)
-    web.setBackgroundColor(Color.parseColor("#080e1e"))
-    web.settings.apply {
-      javaScriptEnabled = true
-      domStorageEnabled = true
-      allowFileAccess = true
-      allowContentAccess = true
-      allowFileAccessFromFileURLs = true
-      allowUniversalAccessFromFileURLs = true
-      cacheMode = WebSettings.LOAD_DEFAULT
-      defaultTextEncodingName = "utf-8"
+    window.statusBarColor = Color.parseColor("#080e1e")
+    window.navigationBarColor = Color.parseColor("#080e1e")
+    createReminderChannel()
+    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+      requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 701)
     }
-    web.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
-    web.webViewClient = object : WebViewClient() {
-      override fun onPageFinished(view: WebView?, url: String?) {
-        super.onPageFinished(view, url)
-        try {
+    web = WebView(this).apply {
+      setBackgroundColor(Color.parseColor("#080e1e"))
+      settings.javaScriptEnabled = true
+      settings.domStorageEnabled = true
+      settings.allowFileAccess = true
+      settings.allowContentAccess = true
+      settings.cacheMode = WebSettings.LOAD_DEFAULT
+      settings.defaultTextEncodingName = "utf-8"
+      addJavascriptInterface(AndroidBridge(), "AndroidBridge")
+      webChromeClient = WebChromeClient()
+      webViewClient = object : WebViewClient() {
+        override fun onPageFinished(view: WebView?, url: String?) {
+          super.onPageFinished(view, url)
           val ver = try { packageManager.getPackageInfo(packageName,0).versionName } catch(_: Exception){ "1.0.1" }
-          val store = try { BuildConfig.STORE } catch(_: Exception){ "general" }
+          val store = BuildConfig.STORE
           view?.evaluateJavascript("window.__VERSION__='$ver'; window.__STORE__='$store'; try{window.onStoreReady&&window.onStoreReady('$store')}catch(e){}", null)
-        } catch(_: Exception){}
-      }
-      override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
-        if (url == null) return false
-        if (url.startsWith("myket://") || url.startsWith("bazaar://") || url.startsWith("market://") || url.startsWith("intent://")) {
-          try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) {}
-          return true
         }
-        return false
+        override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
+          if (url == null) return false
+          if (url.startsWith("myket://") || url.startsWith("bazaar://") || url.startsWith("market://") || url.startsWith("intent://")) {
+            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) {}
+            return true
+          }
+          return false
+        }
       }
     }
-    web.webChromeClient = WebChromeClient()
     setContentView(web)
-    // Variant-aware injection: each flavor has its own assets/index.html with correct store, but keep fallback
     try {
-      val store = try { BuildConfig.STORE } catch(_: Exception){ "general" }
       val html = assets.open("index.html").bufferedReader(Charsets.UTF_8).use { it.readText() }
-      // If assets already has correct store (variant asset), placeholder may not exist - still replace if present
-      val injected = if (html.contains("__STORE_PLACEHOLDER__")) html.replace("__STORE_PLACEHOLDER__", store) else html
+      val injected = if (html.contains("__STORE_PLACEHOLDER__")) html.replace("__STORE_PLACEHOLDER__", BuildConfig.STORE) else html
       web.loadDataWithBaseURL("file:///android_asset/", injected, "text/html", "utf-8", null)
-    } catch (e: Exception) {
-      web.loadUrl("file:///android_asset/index.html")
+    } catch (e: Exception) { web.loadUrl("file:///android_asset/index.html") }
+  }
+
+  private fun createReminderChannel() {
+    if (Build.VERSION.SDK_INT >= 26) {
+      val channel = NotificationChannel(channelId, "یادآورهای حسابیار", NotificationManager.IMPORTANCE_HIGH).apply {
+        description = "یادآوری سررسید چک‌ها و اقساط"
+        enableVibration(true)
+      }
+      (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(channel)
     }
   }
 
@@ -167,9 +174,24 @@ class MainActivity : Activity() {
   override fun onBackPressed() {
     if (!::web.isInitialized) { super.onBackPressed(); return }
     web.evaluateJavascript("(function(){try{if(window._onBackPressed){window._onBackPressed();return 'handled';}return 'no-handler';}catch(e){return 'error';}})()") { res ->
-      if (res != null && res.contains("no-handler")) {
-        runOnUiThread { if (web.canGoBack()) web.goBack() else super.onBackPressed() }
-      }
+      if (res != null && res.contains("no-handler")) runOnUiThread { if (web.canGoBack()) web.goBack() else super.onBackPressed() }
     }
+  }
+}
+
+class ReminderReceiver : BroadcastReceiver() {
+  override fun onReceive(context: Context, intent: Intent) {
+    val title = intent.getStringExtra("title") ?: "یادآوری حسابیار"
+    val id = intent.getIntExtra("id", 1)
+    if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+    val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, "hesabyar_reminders") else Notification.Builder(context)
+    val notification = builder.setSmallIcon(android.R.drawable.ic_dialog_info)
+      .setContentTitle("یادآور حسابیار")
+      .setContentText(title)
+      .setStyle(Notification.BigTextStyle().bigText("موعد یادآوری شما فرا رسیده است: $title"))
+      .setAutoCancel(true)
+      .setPriority(Notification.PRIORITY_HIGH)
+      .build()
+    (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(id, notification)
   }
 }

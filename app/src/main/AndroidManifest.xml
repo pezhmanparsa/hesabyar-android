@@ -13,18 +13,9 @@
         android:supportsRtl="true"
         android:hardwareAccelerated="true"
         android:requestLegacyExternalStorage="false">
-        <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:theme="@style/Theme.HesabyarSplash"
-            android:launchMode="singleTop"
-            android:configChanges="orientation|keyboardHidden|screenSize|screenLayout"
-            android:windowSoftInputMode="adjustResize"
-            android:screenOrientation="portrait">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
+        <activity android:name=".MainActivity" android:exported="true" android:theme="@style/Theme.HesabyarSplash" android:launchMode="singleTop" android:configChanges="orientation|keyboardHidden|screenSize|screenLayout" android:windowSoftInputMode="adjustResize" android:screenOrientation="portrait">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
+        <receiver android:name=".ReminderReceiver" android:enabled="true" android:exported="false" />
     </application>
 </manifest>
