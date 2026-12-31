@@ -1,9 +1,9 @@
 plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
 
 android {
-    namespace 'ir.aventa.hesabyar'
+    namespace 'ir.datino.hesabyar'
     compileSdk 35
-    defaultConfig { applicationId 'ir.aventa.hesabyar'; minSdk 23; targetSdk 35; versionCode 3; versionName '1.0.2' }
+    defaultConfig { applicationId 'ir.datino.hesabyar'; minSdk 23; targetSdk 35; versionCode 3; versionName '1.0.2' }
     signingConfigs {
         release {
             def storePath = System.getenv("ANDROID_KEYSTORE_PATH")
@@ -31,8 +31,8 @@ android {
     buildFeatures { buildConfig true }
     flavorDimensions "store"
     productFlavors {
-        myket { dimension "store"; buildConfigField "String", "STORE", "\"myket\""; buildConfigField "String", "STORE_URL", "\"https://myket.ir/app/ir.aventa.hesabyar\""; buildConfigField "String", "STORE_SCHEME", "\"myket://details?id=ir.aventa.hesabyar\""; buildConfigField "String", "STORE_PKG", "\"ir.mblab.myket\""; buildConfigField "String", "STORE_NAME_FA", "\"مایکت\""; versionNameSuffix "-myket" }
-        bazaar { dimension "store"; buildConfigField "String", "STORE", "\"bazaar\""; buildConfigField "String", "STORE_URL", "\"https://cafebazaar.ir/app/ir.aventa.hesabyar\""; buildConfigField "String", "STORE_SCHEME", "\"bazaar://details?id=ir.aventa.hesabyar\""; buildConfigField "String", "STORE_PKG", "\"com.farsitel.bazaar\""; buildConfigField "String", "STORE_NAME_FA", "\"کافه‌بازار\""; versionNameSuffix "-bazaar" }
-        general { dimension "store"; buildConfigField "String", "STORE", "\"general\""; buildConfigField "String", "STORE_URL", "\"https://myket.ir/app/ir.aventa.hesabyar\""; buildConfigField "String", "STORE_SCHEME", "\"myket://details?id=ir.aventa.hesabyar\""; buildConfigField "String", "STORE_PKG", "\"ir.mblab.myket\""; buildConfigField "String", "STORE_NAME_FA", "\"فروشگاه\""; }
+        myket { dimension "store"; buildConfigField "String", "STORE", "\"myket\""; buildConfigField "String", "STORE_URL", "\"https://myket.ir/app/ir.datino.hesabyar\""; buildConfigField "String", "STORE_SCHEME", "\"myket://details?id=ir.datino.hesabyar\""; buildConfigField "String", "STORE_PKG", "\"ir.mblab.myket\""; buildConfigField "String", "STORE_NAME_FA", "\"مایکت\""; versionNameSuffix "-myket" }
+        bazaar { dimension "store"; buildConfigField "String", "STORE", "\"bazaar\""; buildConfigField "String", "STORE_URL", "\"https://cafebazaar.ir/app/ir.datino.hesabyar\""; buildConfigField "String", "STORE_SCHEME", "\"bazaar://details?id=ir.datino.hesabyar\""; buildConfigField "String", "STORE_PKG", "\"com.farsitel.bazaar\""; buildConfigField "String", "STORE_NAME_FA", "\"کافه‌بازار\""; versionNameSuffix "-bazaar" }
+        general { dimension "store"; buildConfigField "String", "STORE", "\"general\""; buildConfigField "String", "STORE_URL", "\"https://myket.ir/app/ir.datino.hesabyar\""; buildConfigField "String", "STORE_SCHEME", "\"myket://details?id=ir.datino.hesabyar\""; buildConfigField "String", "STORE_PKG", "\"ir.mblab.myket\""; buildConfigField "String", "STORE_NAME_FA", "\"فروشگاه\""; }
     }
 }

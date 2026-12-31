@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DATINO GROUP — خانه اپ‌های حرفه‌ای | Hesabyar</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#070b14;--panel:#0f1a2e;--line:rgba(255,255,255,.08);--gold:#e8bd70;--gold2:#d9a94f;--muted:#8ea0b8}
+body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:radial-gradient(900px 500px at 15% -5%, rgba(232,189,112,.14), transparent 60%), radial-gradient(700px 600px at 95% 0%, rgba(110,168,255,.08), transparent 60%), linear-gradient(180deg,#070b14 0%,#0d1424 100%);color:#eef2f7}
+a{color:inherit;text-decoration:none}
+.header{position:sticky;top:0;z-index:50;background:rgba(7,11,20,.75);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.header-inner{max-width:1180px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#f0ce8b,#d9a94f);display:grid;place-items:center;color:#111;font-weight:900;box-shadow:0 8px 20px rgba(232,189,112,.3)}
+.logo-title{font-weight:900;font-size:18px}
+.logo-sub{font-size:10px;letter-spacing:2px;color:var(--gold);margin-top:2px}
+.nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nav a{padding:8px 12px;border-radius:999px;border:1px solid transparent;color:#cbd5e1;font-size:13px}
+.nav a:hover{border-color:rgba(232,189,112,.22);background:rgba(232,189,112,.08);color:#fff}
+.btn{padding:10px 16px;border-radius:999px;border:1px solid rgba(232,189,112,.3);background:linear-gradient(135deg,#f0ce8b,#d9a94f);color:#111;font-weight:800;box-shadow:0 8px 18px rgba(232,189,112,.25);cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.1);box-shadow:none}
+.hero{max-width:1180px;margin:0 auto;padding:28px 18px 12px;display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:center}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+.hero-card{background:linear-gradient(135deg, rgba(255,255,255,.06), rgba(255,255,255,.02)), linear-gradient(135deg,#111e36,#0f1c33);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:22px;box-shadow:0 20px 40px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.hero-card::after{content:"";position:absolute;top:-60px;right:-60px;width:180px;height:180px;background:radial-gradient(circle, rgba(232,189,112,.18), transparent 70%)}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(232,189,112,.12);border:1px solid rgba(232,189,112,.22);color:#f3d9a0;padding:7px 12px;border-radius:999px;font-size:12px}
+.h1{font-size:34px;line-height:1.25;font-weight:900;margin:12px 0 8px}
+.h1 span{background:linear-gradient(135deg,#f0ce8b,#d9a94f);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.p{color:#9fb0c7;line-height:1.9;font-size:13.5px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.phone{position:relative;background:linear-gradient(180deg,#0b1224,#0a1222);border:1px solid rgba(255,255,255,.08);border-radius:28px;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.45);overflow:hidden}
+.phone-top{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;color:#8ea0b8;font-size:11px}
+.phone-screen{border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.06);background:#080e1e}
+.section{max-width:1180px;margin:0 auto;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,#0f1a2e,#0b1224);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:14px;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.app-card{position:relative;overflow:hidden}
+.app-head{display:flex;gap:12px;align-items:center}
+.app-icon{width:48px;height:48px;border-radius:14px;object-fit:cover;border:1px solid rgba(255,255,255,.08)}
+.app-title{font-weight:800}
+.app-sub{font-size:11px;color:#8ea0b8;margin-top:3px}
+.app-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.store{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);font-size:12px}
+.store.myket{border-color:rgba(232,189,112,.25);background:rgba(232,189,112,.08)}
+.store.bazaar{border-color:rgba(16,185,129,.25);background:rgba(16,185,129,.08)}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:900px){.gallery{grid-template-columns:1fr 1fr}}
+.shot{aspect-ratio:9/16;background:linear-gradient(180deg,#0b1224,#080e1e);border:1px solid rgba(255,255,255,.06);border-radius:18px;overflow:hidden;display:grid;place-items:center;color:#6b7d98;font-size:12px}
+.video{aspect-ratio:16/9;background:radial-gradient(400px 200px at 50% 0%, rgba(232,189,112,.18), transparent 70%), #080e1e;border:1px solid rgba(255,255,255,.06);border-radius:18px;display:grid;place-items:center;color:#8ea0b8}
+.kicker{color:var(--gold);font-size:12px;letter-spacing:2px;font-weight:800}
+.footer{margin-top:18px;border-top:1px solid var(--line);padding:18px;color:#7b8aa5;font-size:12px}
+.mono{font-family:ui-monospace,monospace}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark">D</div>
+      <div><div class="logo-title">DATINO GROUP</div><div class="logo-sub">datino-group.ir</div></div>
+    </div>
+    <nav class="nav">
+      <a href="#apps">اپ‌ها</a>
+      <a href="#screenshots">تصاویر</a>
+      <a href="#video">ویدیو</a>
+      <a href="#buy">خرید</a>
+      <a href="https://datino-group.ir/privacy" target="_blank">حریم خصوصی</a>
+      <a href="https://support.datino-group.ir" target="_blank">پشتیبانی</a>
+    </nav>
+    <a class="btn" href="#buy">خرید با زرین‌پال</a>
+  </div>
+</header>
+<section class="hero">
+  <div class="hero-card">
+    <div class="badge">✨ خانه نرم‌افزارهای حرفه‌ای — DATINO GROUP</div>
+    <div class="h1">هر کسب‌وکاری، یک <span>اپِ حرفه‌ای</span></div>
+    <div class="p">مرجع رسمی دانلود اپ‌های DATINO GROUP — حسابیار اولین اپ ماست. دانلود مستقیم، مایکت و بازار — پرداخت امن زرین‌پال برای فعال‌سازی پرو.</div>
+    <div class="hero-actions">
+      <a class="btn" href="#apps">مشاهده اپ‌ها →</a>
+      <a class="btn ghost" href="#video">▶ معرفی 60 ثانیه‌ای</a>
+      <a class="btn ghost" href="https://zarinp.al/datino" target="_blank">ZarinPal پرداخت</a>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+      <span class="store">🛡️ زرین‌پال</span>
+      <span class="store">📦 دانلود مستقیم</span>
+      <span class="store">⭐ مایکت + بازار</span>
+    </div>
+  </div>
+  <div class="phone">
+    <div class="phone-top"><span>DATINO • Hesabyar 1.0.1</span><span>● ● ●</span></div>
+    <div class="phone-screen">
+      <div style="padding:14px">
+        <div style="display:flex;align-items:center;gap:10px"><img src="assets/app_icon.png" style="width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.08)"><div><div style="font-weight:800">حسابیار — DATINO GROUP</div><div style="font-size:11px;color:#8ea0b8">نسخه 1.0.1 • 1.6MB • اندروید 6+</div></div></div>
+        <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <a class="store myket" href="https://myket.ir/app/ir.datino.hesabyar" target="_blank">⬇️ مایکت</a>
+          <a class="store bazaar" href="https://cafebazaar.ir/app/ir.datino.hesabyar" target="_blank">⬇️ بازار</a>
+          <a class="store" href="https://datino-group.ir/download" target="_blank">⬇️ مستقیم</a>
+          <a class="store" href="#buy">💳 خرید پرو 279,000 تومان</a>
+        </div>
+        <div class="p" style="margin-top:10px">آفلاین کامل • شمسی • انبار + یادآور • لایت/دارک</div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="apps" class="section">
+  <div class="kicker">APPS</div>
+  <h2 style="margin:6px 0">اپ‌های DATINO GROUP</h2>
+  <div class="p">حسابیار شروع ماجراست — هر اپ جدید اینجا با لینک مستقیم + بازار/مایکت + ویدیو اضافه می‌شود.</div>
+  <div class="grid" style="margin-top:12px">
+    <div class="card app-card">
+      <div class="app-head">
+        <img class="app-icon" src="assets/app_icon.png" alt="Hesabyar">
+        <div><div class="app-title">حسابیار — حسابداری هوشمند</div><div class="app-sub">DATINO GROUP • 1.0.1 • حسابداری + انبار + یادآور شمسی</div></div>
+      </div>
+      <div class="p" style="margin-top:8px">آفلاین، امن، شمسی — سود + حاشیه سود، تم روشن، آکاردئون نرم.</div>
+      <div class="app-actions">
+        <a class="store" href="https://datino-group.ir/download" target="_blank">⬇️ مستقیم</a>
+        <a class="store myket" href="https://myket.ir/app/ir.datino.hesabyar" target="_blank">مایکت</a>
+        <a class="store bazaar" href="https://cafebazaar.ir/app/ir.datino.hesabyar" target="_blank">بازار</a>
+        <a class="store" href="#gallery">📸 گالری</a>
+      </div>
+    </div>
+    <div class="card app-card" style="opacity:.9">
+      <div class="app-head">
+        <div class="app-icon" style="display:grid;place-items:center;background:linear-gradient(135deg,#6ea8ff,#4a7de0);color:#fff;font-weight:900">P</div>
+        <div><div class="app-title">پروژه بعدی — به‌زودی</div><div class="app-sub">DATINO GROUP • در دست طراحی</div></div>
+      </div>
+      <div class="p" style="margin-top:8px">جای رزرو اپ بعدی — همین کارت را کپی کن.</div>
+      <div class="app-actions">
+        <span class="store">🔜 به‌زودی</span>
+      </div>
+    </div>
+    <div class="card app-card" style="opacity:.9">
+      <div class="app-head">
+        <div class="app-icon" style="display:grid;place-items:center;background:linear-gradient(135deg,#2dd4bf,#0ea5a4);color:#111;font-weight:900">A</div>
+        <div><div class="app-title">ایده‌ات را بگو</div><div class="app-sub">سفارش اپ اختصاصی</div></div>
+      </div>
+      <div class="p" style="margin-top:8px">سفارش اپ اختصاصی — همین زیرساخت با زرین‌پال.</div>
+      <div class="app-actions">
+        <a class="store" href="mailto:support@datino-group.ir">✉️ support@datino-group.ir</a>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="screenshots" class="section">
+  <div class="kicker">SCREENSHOTS</div>
+  <h3>تصاویر اپ</h3>
+  <div class="gallery" style="margin-top:10px">
+    <div class="shot">خانه — سود 28px + فرمول</div>
+    <div class="shot">فروش/هزینه — کاما خودکار</div>
+    <div class="shot">انبار — پرو</div>
+    <div class="shot">یادآور شمسی</div>
+  </div>
+</section>
+<section id="video" class="section">
+  <div class="kicker">VIDEO</div>
+  <h3>ویدیو معرفی</h3>
+  <div class="video" style="margin-top:10px">▶ ویدیو 60 ثانیه‌ای — فایل site/assets/intro.mp4 را آپلود کن<div style="margin-top:10px"><a class="btn ghost" href="#">آپلود ویدیو</a></div></div>
+</section>
+<section id="buy" class="section card">
+  <div class="kicker">PAYMENT</div>
+  <h3>خرید پرو — زرین‌پال</h3>
+  <div class="p">درگاه رسمی: <span class="mono">zarinpal.com/pg/StartPay/DATINO-HESABYAR-279k</span> — پس از پرداخت کد لایسنس ایمیل می‌شود.</div>
+  <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+    <a class="btn" href="https://www.zarinpal.com/pg/StartPay/DATINO-HESABYAR" target="_blank">💳 پرداخت 279,000 تومان — زرین‌پال</a>
+    <a class="btn ghost" href="https://myket.ir/app/ir.datino.hesabyar" target="_blank">پرداخت از مایکت</a>
+    <a class="btn ghost" href="https://cafebazaar.ir/app/ir.datino.hesabyar" target="_blank">پرداخت از بازار</a>
+  </div>
+</section>
+<footer class="footer">
+  <div style="max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div>© DATINO GROUP — datino-group.ir • support@datino-group.ir • @datino.group</div>
+    <div><a href="https://datino-group.ir/privacy">حریم خصوصی</a> • <a href="https://datino-group.ir/terms">قوانین</a></div>
+  </div>
+</footer>
+</body>
+</html>
