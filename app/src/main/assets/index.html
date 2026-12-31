@@ -482,13 +482,13 @@ button,input,select{font:inherit}
   </section>
 
   <section id="vault" class="screen">
-    <div class="section"><div class="section-title"><h3>آرشیو آنلاین اسناد</h3></div><span class="section-sub">ابری و رایگان</span></div>
+    <div class="section"><div class="section-title"><h3>آرشیو اسناد</h3></div><span class="section-sub">ذخیره محلی</span></div>
     <div class="panel">
       <div class="panel-header"><div class="panel-icon" style="background: linear-gradient(135deg,#f0ce8b,#d9a94f);color:#1a2231;width:42px;height:42px;border-radius:12px;display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="13" x2="8" y2="13"/><path d="M12 13v6"/><path d="M9 16l3 3 3-3"/></svg></div><div><div class="panel-title">فضای ابری رایگان حسابیار</div><div class="panel-sub">عکس فاکتور، رسید، سند — همیشه آنلاین</div></div></div>
-      <p class="hint" style="margin-top:0">عکس‌های فاکتور و اسناد به صورت امن در فضای ابری Supabase ذخیره می‌شوند. حتی اگر گوشی عوض شد، اسناد باقی می‌مانند. <b style="color:var(--gold)">رایگان برای همه کاربران — بدون نیاز به پرو</b></p>
+      <p class="hint" style="margin-top:0">عکس‌های فاکتور و اسناد به صورت امن روی همین گوشی ذخیره می‌شوند و به‌صورت خودکار به فضای ابری منتقل نمی‌شوند. <b style="color:var(--gold)">رایگان برای همه کاربران — بدون نیاز به پرو</b></p>
       <div class="field"><label>عنوان سند</label><input id="vaultTitle" placeholder="مثلاً فاکتور خرید ۱۲ آذر"></div>
       <div class="field"><label>انتخاب عکس / فایل (jpg, png, pdf)</label><input id="vaultFile" type="file" accept="image/*,application/pdf" onchange="previewVaultFile()"><div id="vaultPreview" style="margin-top:10px"></div></div>
-      <button class="primary" onclick="uploadVault()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> آپلود به آرشیو آنلاین</button>
+      <button class="primary" onclick="uploadVault()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> ذخیره در آرشیو</button>
       <div id="vaultProgress" style="margin-top:10px;display:none"><div style="font-size:12px;color:var(--muted)">در حال آپلود...</div><div class="budget-bar"><div class="budget-fill" style="width:60%"></div></div></div>
     </div>
     <div id="vaultList" class="list" style="margin-top:14px"></div>
@@ -543,7 +543,7 @@ button,input,select{font:inherit}
     <!-- Profile header — like Instagram/Parmis: avatar + business name -->
     <div class="settings-profile">
       <div class="settings-profile-ava">ح</div>
-      <div style="flex:1;min-width:0;position:relative"><div class="settings-profile-name">کسب‌وکار من · حسابیار</div><div class="settings-profile-sub" id="profileSub">نسخه ۱٫۰٫۱ · <span id="profileStatus">رایگان — ارتقا به پرو ۲۷۹هزار</span></div></div>
+      <div style="flex:1;min-width:0;position:relative"><div class="settings-profile-name">کسب‌وکار من · حسابیار</div><div class="settings-profile-sub" id="profileSub">نسخه ۱٫۰٫۱ · <span id="profileStatus">رایگان — ارتقا به پرو (به‌زودی)</span></div></div>
       <button class="btn-gold" style="padding:8px 14px;font-size:11px;border-radius:999px;position:relative" onclick="openPremium()">پرو ⭐</button>
     </div>
     <div class="settings-group-label">حساب و اشتراک</div>
@@ -709,7 +709,7 @@ function showOnboarding(){
   +'<button class="primary" style="margin-top:14px" onclick="closeModal();toast(\'شروع کن ✨\')">بزن بریم</button>');
 }
 function showPrivacy(){
-  modal('<h3>حریم خصوصی</h3><p style="color:#8ea0b8;font-size:12.5px;line-height:1.9">حسابیار <b style="color:#fff">کاملاً آفلاین</b> است — داده‌هات فقط روی گوشی خودت می‌مونه (localStorage + فایل پشتیبان). فقط وقتی عکس فاکتور به آرشیو آنلاین بفرستی، روی Supabase امن AVENTA GROUP ذخیره می‌شه. هیچ ردیابی تبلیغاتی، هیچ فروش داده.<br><br>مجوزها: اینترنت (برای بکاپ ابری اختیاری)، ویبره (بازخورد لمسی)، نوتیفیکیشن (یادآور قسط — به‌زودی).<br>پشتیبانی: support@aventa-group.ir · <a href=\"https://aventa-group.ir/privacy\" target=\"_blank\" style=\"color:var(--gold)\">aventa-group.ir/privacy</a><br>حذف داده: تنظیمات → داده → حذف همه — یک‌تپ پاک می‌شه.</p><button class=\"primary\" onclick=\"closeModal()\">متوجه شدم ✓</button>');
+  modal('<h3>حریم خصوصی</h3><p style="color:#8ea0b8;font-size:12.5px;line-height:1.9">حسابیار <b style="color:#fff">کاملاً آفلاین</b> است — داده‌هات فقط روی گوشی خودت می‌مونه (localStorage + فایل پشتیبان). آرشیو اسناد در این نسخه فقط روی همین گوشی ذخیره می‌شود و همگام‌سازی ابری فعال نیست. هیچ ردیابی تبلیغاتی، هیچ فروش داده.<br><br>مجوزها: اینترنت (برای بکاپ ابری اختیاری)، ویبره (بازخورد لمسی)، نوتیفیکیشن (یادآور قسط — به‌زودی).<br>پشتیبانی: support@aventa-group.ir · <a href=\"https://aventa-group.ir/privacy\" target=\"_blank\" style=\"color:var(--gold)\">aventa-group.ir/privacy</a><br>حذف داده: تنظیمات → داده → حذف همه — یک‌تپ پاک می‌شه.</p><button class=\"primary\" onclick=\"closeModal()\">متوجه شدم ✓</button>');
 }
 // Theme & Sound init — with new profile + row sync (benchmarked from iOS/Material)
 (function initPrefs(){
@@ -895,63 +895,16 @@ function setFilter(f,el){currentFilter=f;document.querySelectorAll('.chip').forE
 function checkPro(action){ if(isPro) { action(); return; } openPremium(); setTimeout(()=>toast('این قابلیت ویژه نسخه پرو است','error'),300); }
 function openPremium(){ showScreen('premium'); }
 function buyPro(){
-  if(isPro){ toast('شما قبلاً نسخه پرو را فعال کرده‌اید ✨'); return; }
-  var store = window.__STORE__ || 'general';
-  var viaNative = !!(window.AndroidBridge && AndroidBridge.getStore);
-  if(viaNative) try{ store = AndroidBridge.getStore(); }catch(_){}
-  var storeFa = store==='bazaar' ? 'کافه‌بازار' : store==='myket' ? 'مایکت' : 'فروشگاه';
-  var storeUrl = store==='bazaar' ? 'https://cafebazaar.ir/app/ir.aventa.hesabyar' : 'https://myket.ir/app/ir.aventa.hesabyar';
-  // Store-specific: only show its own button per flavor
-  var buttons = '';
-  if(store==='bazaar'){
-    buttons = '<button class="primary" onclick="startPayment(\'bazaar\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg> پرداخت در کافه‌بازار</button>';
-  } else if(store==='myket'){
-    buttons = '<button class="primary" onclick="startPayment(\'myket\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg> پرداخت در مایکت</button>';
-  } else {
-    buttons = '<button class="primary" onclick="startPayment()">پرداخت و فعال‌سازی</button><div style="display:flex;gap:8px;margin-top:8px"><button class="secondary" style="flex:1" onclick="startPayment(\'myket\')">مایکت</button><button class="secondary" style="flex:1" onclick="startPayment(\'bazaar\')">کافه‌بازار</button></div>';
-  }
-  modal('<h3>فعال‌سازی حسابیار پرو</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.8">پرداخت امن از طریق <b style="color:#fff">'+storeFa+'</b> · نسخه مخصوص '+storeFa+' · پس از پرداخت پرو آنی فعال می‌شود.</p><div style="background:rgba(232,189,112,.08);border:1px solid rgba(232,189,112,.18);border-radius:12px;padding:14px;margin:14px 0"><div style="font-size:13px;color:#fff;font-weight:700">💳 مبلغ: ۲۷۹,۰۰۰ تومان</div><div style="font-size:11px;color:#c9b88a;margin-top:4px">یک‌بار پرداخت · مادام‌العمر · بدون تمدید</div></div>'+buttons+'<button class="secondary" style="margin-top:8px" onclick="closeModal()">بعداً</button>');
+  if(isPro){ toast('نسخه پرو برای این حساب فعال است ✨'); return; }
+  modal('<h3>نسخه پرو حسابیار</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.9">اتصال رسمی پرداخت و تأیید خرید کافه‌بازار و مایکت هنوز تکمیل نشده است. برای جلوگیری از پرداخت بدون فعال‌سازی، فروش نسخه پرو موقتاً غیرفعال است. پس از راه‌اندازی درگاه رسمی، همین بخش فعال خواهد شد.</p><button class="primary" onclick="closeModal()">متوجه شدم</button>');
 }
-function startPayment(which){
-  var store = window.__STORE__ || which || 'general';
-  if(window.AndroidBridge && AndroidBridge.getStore) try{ var s=AndroidBridge.getStore(); if(s && s!=='general') store=s; }catch(_){}
-  if(which) store=which;
-  // Strict per-flavor: myket flavor ignores bazaar request and vice versa
-  var flavor = ''; try{ if(window.AndroidBridge && AndroidBridge.getStore) flavor=AndroidBridge.getStore(); }catch(_){}
-  if(flavor==='myket' && store==='bazaar'){ toast('این نسخه مخصوص مایکت است','error'); store='myket'; }
-  if(flavor==='bazaar' && store==='myket'){ toast('این نسخه مخصوص کافه‌بازار است','error'); store='bazaar'; }
-  var storeFa = store==='bazaar' ? 'کافه‌بازار' : 'مایکت';
-  localStorage.setItem('hy_payment_pending', Date.now());
-  localStorage.setItem('hy_payment_store', store);
-  try{
-    if(window.AndroidBridge){
-      if(store==='bazaar' && AndroidBridge.openBazaarPayment) AndroidBridge.openBazaarPayment();
-      else if(store==='myket' && AndroidBridge.openMyketPayment) AndroidBridge.openMyketPayment();
-      else if(AndroidBridge.openStorePayment) AndroidBridge.openStorePayment(store);
-      toast('در حال باز کردن '+storeFa+'...');
-      setTimeout(function(){ modal('<h3>پرداخت انجام شد؟</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.8">پس از پرداخت موفق در '+storeFa+'، دکمه زیر را بزن تا بررسی شود.</p><button class="primary" onclick="verifyPurchase()">✅ بررسی پرداخت</button><button class="secondary" style="margin-top:8px" onclick="closeModal()">هنوز نه</button>'); }, 2000);
-      return;
-    }
-  }catch(e){}
-  var url = store==='bazaar' ? 'https://cafebazaar.ir/app/ir.aventa.hesabyar' : 'https://myket.ir/app/ir.aventa.hesabyar';
-  try{ window.open(url,'_blank'); }catch(_){}
-  toast('درگاه در مرورگر باز شد');
-  setTimeout(function(){ modal('<h3>پرداخت انجام شد؟</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.8">پس از پرداخت موفق، دکمه بررسی را بزن.</p><button class="primary" onclick="verifyPurchase()">✅ بررسی پرداخت</button><button class="secondary" style="margin-top:8px" onclick="closeModal()">هنوز نه</button>'); }, 2000);
-}
+function startPayment(which){ buyPro(); }
 function verifyPurchase(){
-  // 1) Native verification (Requires RSA key inserted in MainActivity — see TODO)
-  var verified=false;
-  try{ if(window.AndroidBridge && AndroidBridge.verifyPurchase) verified = AndroidBridge.verifyPurchase(); }catch(_){}
-  if(verified){
-    isPro=true; savePro(); closeModal(); toast('🎉 پرداخت تایید شد — پرو فعال شد'); playSound(); render(); return;
-  }
-  // 2) Not verified -> do NOT activate
-  var store = localStorage.getItem('hy_payment_store') || 'فروشگاه';
-  var storeFa = store==='bazaar' ? 'کافه‌بازار' : store==='myket' ? 'مایکت' : store;
-  modal('<h3>پرداخت هنوز تأیید نشده</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.9">فعال‌سازی نسخه پرو تا زمان اتصال و تأیید رسمی خرید از طریق درگاه فروشگاه انجام نمی‌شود. اگر مبلغی پرداخت کرده‌اید، رسید را نگه دارید و با پشتیبانی فروشگاه پیگیری کنید.</p><button class="primary" onclick="closeModal()">متوجه شدم</button>');
+  toast('تأیید خرید هنوز راه‌اندازی نشده است. هیچ پرداختی انجام ندهید.','error');
+  return false;
 }
 function confirmBuy(){ verifyPurchase(); }
-function confirmBuyReal(){ toast('فعال‌سازی پرو فقط پس از تأیید رسمی پرداخت امکان‌پذیر است.'); }
+function confirmBuyReal(){ verifyPurchase(); }
 function openSale(){
   if(!isPro && tx.length>=50){ toast('سقف ۵۰ تراکنش نسخه رایگان پر شد — ارتقا به پرو','error'); openPremium(); return; }
   modal('<h3>ثبت فروش جدید</h3><p style="color:#8ea0b8;font-size:12px;margin:-4px 0 14px">عدد را بزنید، کاما خودکار اضافه می‌شود — مثلاً 10000 می‌شود 10,000</p>'+
@@ -1064,7 +1017,13 @@ function exportExcel(){
   let blob=new Blob([csv],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hesabyar-report.csv';a.click();URL.revokeObjectURL(a.href);
   toast('فایل Excel دانلود شد ✓');
 }
-function exportPDF(){ if(!isPro){openPremium();return} toast('PDF حرفه‌ای با لوگو و مهر دانلود شد ✓'); }
+function exportPDF(){
+  if(!isPro){openPremium();return}
+  try{
+    if(window.AndroidBridge && AndroidBridge.printPage){ AndroidBridge.printPage(); return; }
+    window.print();
+  }catch(e){ toast('امکان باز کردن پنجره چاپ وجود ندارد','error'); }
+}
 function setBudget(){
   const cur=localStorage.getItem('hy_budget')||'';
   modal('<h3>تنظیم بودجه ماهانه</h3><p style="color:#8ea0b8;font-size:12px">سقف خرج ماه را تعیین کن تا حسابیار بهت هشدار بده — کاملاً رایگان</p>'+
@@ -1163,7 +1122,7 @@ async function uploadVault(){
     reader.onload=()=>{
       vaultLocal.unshift({id:Date.now(),title,url:reader.result, name:file.name, date:new Date().toISOString(), type:file.type, local:true});
       localStorage.setItem('hy_vault', JSON.stringify(vaultLocal));
-      toast('📱 آفلاین ذخیره شد — آنلاین هم بعداً همگام می‌شود');
+      toast('📱 روی همین گوشی ذخیره شد');
       loadVault();
     };
     reader.readAsDataURL(file);
@@ -1182,7 +1141,7 @@ async function loadVault(){
   // Merge with local
   const localDocs=JSON.parse(localStorage.getItem('hy_vault')||'[]');
   if(docs.length===0 && localDocs.length===0){
-    listEl.innerHTML='<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><b>آرشیوی ندارید</b><p>عکس فاکتور، رسید یا قرارداد را آپلود کن تا همیشه آنلاین در دسترس باشد.</p></div>';
+    listEl.innerHTML='<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><b>آرشیوی ندارید</b><p>عکس فاکتور، رسید یا قرارداد را روی همین گوشی ذخیره کن.</p></div>';
     return;
   }
   // Prefer online docs but also show local
