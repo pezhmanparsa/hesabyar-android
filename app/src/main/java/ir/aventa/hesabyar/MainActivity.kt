@@ -40,8 +40,8 @@ class MainActivity : Activity() {
       return prefs.getBoolean("isPro", false)
     }
     @JavascriptInterface fun verifyPurchase(): Boolean {
-      val prefs = getSharedPreferences("hesabyar_prefs", MODE_PRIVATE)
-      return prefs.getBoolean("isPro", false)
+      // No store billing SDK/signature verification is configured yet.
+      return false
     }
     @JavascriptInterface fun openMyketPayment() { openStore("myket") }
     @JavascriptInterface fun openBazaarPayment() { openStore("bazaar") }
