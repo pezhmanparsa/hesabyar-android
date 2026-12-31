@@ -24,19 +24,13 @@ import android.app.NotificationManager
 import android.os.SystemClock
 import android.app.Notification
 import android.content.BroadcastReceiver
-import com.journeyapps.barcodescanner.ScanOptions
-import com.journeyapps.barcodescanner.ScanContract
-import androidx.activity.result.contract.ActivityResultContracts
+import com.google.zxing.integration.android.IntentIntegrator
+import com.google.zxing.integration.android.IntentResult
 import org.json.JSONObject
 
 class MainActivity : Activity() {
   private lateinit var web: WebView
   private val channelId = "hesabyar_reminders"
-  private val barcodeLauncher = registerForActivityResult(ScanContract()) { result ->
-    val value = result.contents
-    if (value != null) web.evaluateJavascript("window.onBarcodeScanned && window.onBarcodeScanned(${JSONObject.quote(value)})", null)
-    else Toast.makeText(this, "اسکن بارکد لغو شد", Toast.LENGTH_SHORT).show()
-  }
 
   inner class AndroidBridge {
     @JavascriptInterface fun exitApp() { runOnUiThread { finish() } }
@@ -51,10 +45,9 @@ class MainActivity : Activity() {
     @JavascriptInterface fun scanBarcode() {
       runOnUiThread {
         try {
-          val options = ScanOptions().setDesiredBarcodeFormats(ScanOptions.ALL_CODE_TYPES)
+          IntentIntegrator(this@MainActivity).setDesiredBarcodeFormats(IntentIntegrator.ALL_CODE_TYPES)
             .setPrompt("بارکد کالا را داخل کادر قرار دهید")
-            .setBeepEnabled(false).setOrientationLocked(false)
-          barcodeLauncher.launch(options)
+            .setBeepEnabled(false).setOrientationLocked(false).initiateScan()
         } catch (e: Exception) {
           Toast.makeText(this@MainActivity, "اجرای دوربین ناموفق بود: ${e.message}", Toast.LENGTH_LONG).show()
         }
@@ -189,6 +182,17 @@ class MainActivity : Activity() {
       }
       (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(channel)
     }
+  }
+
+  override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+    val result: IntentResult? = IntentIntegrator.parseActivityResult(requestCode, resultCode, data)
+    if (result != null) {
+      val value = result.contents
+      if (value != null) web.evaluateJavascript("window.onBarcodeScanned && window.onBarcodeScanned(${JSONObject.quote(value)})", null)
+      else Toast.makeText(this, "اسکن بارکد لغو شد", Toast.LENGTH_SHORT).show()
+      return
+    }
+    super.onActivityResult(requestCode, resultCode, data)
   }
 
   @Deprecated("Deprecated in Java")
