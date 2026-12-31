@@ -1,0 +1,23 @@
+name: Site Legal Check
+on:
+  push:
+    branches: [main, "arena/**"]
+    paths: ["site/**"]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "=== site files ==="; ls -R site
+          test -f site/index.html && echo "index OK"
+          test -f site/privacy.html && echo "privacy OK"
+          test -f site/terms.html && echo "terms OK"
+          test -f site/contact.html && echo "contact OK"
+          test -f site/sitemap.xml && echo "sitemap OK"
+          grep -q "DATINO GROUP" site/index.html && echo "brand OK"
+          grep -q "ir.datino.hesabyar" site/index.html && echo "package OK"
+      - uses: actions/upload-artifact@v4
+        with: { name: datino-site-legal, path: site, retention-days: 30 }
