@@ -24,7 +24,7 @@ class MainActivity : Activity() {
       return try { BuildConfig.STORE } catch(_: Exception){ "general" }
     }
     @JavascriptInterface fun getStoreUrl(): String {
-      return try { BuildConfig.STORE_URL } catch(_: Exception){ "https://myket.ir/app/ir.deyvona.hesabyar" }
+      return try { BuildConfig.STORE_URL } catch(_: Exception){ "" }
     }
     @JavascriptInterface fun getStoreNameFa(): String {
       return try { BuildConfig.STORE_NAME_FA } catch(_: Exception){ "فروشگاه" }
@@ -52,11 +52,11 @@ class MainActivity : Activity() {
     runOnUiThread {
       try {
         // Flavor-enforced: bazaar flavor can ONLY open bazaar, myket only myket
-        val flavor = try { BuildConfig.STORE } catch(_: Exception){ "general" }.lowercase()
-        val storeUrl = try { BuildConfig.STORE_URL } catch(_: Exception){ if (which.lowercase().contains("bazaar")) "https://cafebazaar.ir/app/ir.deyvona.hesabyar" else "https://myket.ir/app/ir.deyvona.hesabyar" }
-        val schemeUrl = try { BuildConfig.STORE_SCHEME } catch(_: Exception){ if (which.lowercase().contains("bazaar")) "bazaar://details?id=ir.deyvona.hesabyar" else "myket://details?id=ir.deyvona.hesabyar" }
-        val storePkg = try { BuildConfig.STORE_PKG } catch(_: Exception){ if (which.lowercase().contains("bazaar")) "com.farsitel.bazaar" else "ir.mblab.myket" }
-        val storeFa = try { BuildConfig.STORE_NAME_FA } catch(_: Exception){ if (storeUrl.contains("bazaar")) "کافه‌بازار" else "مایکت" }
+        val storeUrl = try { BuildConfig.STORE_URL } catch(_: Exception){ "" }
+        val schemeUrl = try { BuildConfig.STORE_SCHEME } catch(_: Exception){ "" }
+        val storePkg = try { BuildConfig.STORE_PKG } catch(_: Exception){ "" }
+        val storeFa = try { BuildConfig.STORE_NAME_FA } catch(_: Exception){ "" }
+        if (storeUrl.isEmpty() || schemeUrl.isEmpty()) { Toast.makeText(this, "خطا: فروشگاه تعریف نشده", Toast.LENGTH_SHORT).show(); return@runOnUiThread }
 
         var opened = false
         // 1) scheme with store package
