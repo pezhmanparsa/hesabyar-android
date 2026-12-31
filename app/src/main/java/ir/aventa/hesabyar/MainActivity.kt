@@ -45,11 +45,14 @@ class MainActivity : Activity() {
     @JavascriptInterface fun scanBarcode() {
       runOnUiThread {
         try {
-          IntentIntegrator(this@MainActivity).setDesiredBarcodeFormats(IntentIntegrator.ALL_CODE_TYPES)
-            .setPrompt("بارکد کالا را داخل کادر قرار دهید")
-            .setBeepEnabled(false).setOrientationLocked(false).initiateScan()
+          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+              checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.CAMERA), 702)
+          } else {
+            startBarcodeScan()
+          }
         } catch (e: Exception) {
-          Toast.makeText(this@MainActivity, "اجرای دوربین ناموفق بود: ${e.message}", Toast.LENGTH_LONG).show()
+          Toast.makeText(this@MainActivity, "دسترسی دوربین ناموفق بود: ${e.message}", Toast.LENGTH_LONG).show()
         }
       }
     }
@@ -172,6 +175,27 @@ class MainActivity : Activity() {
       val injected = if (html.contains("__STORE_PLACEHOLDER__")) html.replace("__STORE_PLACEHOLDER__", BuildConfig.STORE) else html
       web.loadDataWithBaseURL("file:///android_asset/", injected, "text/html", "utf-8", null)
     } catch (e: Exception) { web.loadUrl("file:///android_asset/index.html") }
+  }
+
+  private fun startBarcodeScan() {
+    try {
+      IntentIntegrator(this).setDesiredBarcodeFormats(IntentIntegrator.ALL_CODE_TYPES)
+        .setPrompt("بارکد کالا را داخل کادر قرار دهید")
+        .setBeepEnabled(false).setOrientationLocked(false).initiateScan()
+    } catch (e: Exception) {
+      Toast.makeText(this, "اجرای دوربین ناموفق بود: ${e.message}", Toast.LENGTH_LONG).show()
+    }
+  }
+
+  override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+    super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    if (requestCode == 702) {
+      if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+        startBarcodeScan()
+      } else {
+        Toast.makeText(this, "برای اسکن بارکد، اجازه دسترسی به دوربین لازم است.", Toast.LENGTH_LONG).show()
+      }
+    }
   }
 
   private fun createReminderChannel() {
