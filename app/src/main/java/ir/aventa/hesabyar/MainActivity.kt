@@ -24,10 +24,19 @@ import android.app.NotificationManager
 import android.os.SystemClock
 import android.app.Notification
 import android.content.BroadcastReceiver
+import com.journeyapps.barcodescanner.ScanOptions
+import com.journeyapps.barcodescanner.ScanContract
+import androidx.activity.result.contract.ActivityResultContracts
+import org.json.JSONObject
 
 class MainActivity : Activity() {
   private lateinit var web: WebView
   private val channelId = "hesabyar_reminders"
+  private val barcodeLauncher = registerForActivityResult(ScanContract()) { result ->
+    val value = result.contents
+    if (value != null) web.evaluateJavascript("window.onBarcodeScanned && window.onBarcodeScanned(${JSONObject.quote(value)})", null)
+    else Toast.makeText(this, "اسکن بارکد لغو شد", Toast.LENGTH_SHORT).show()
+  }
 
   inner class AndroidBridge {
     @JavascriptInterface fun exitApp() { runOnUiThread { finish() } }
@@ -39,6 +48,18 @@ class MainActivity : Activity() {
     @JavascriptInterface fun getVersion(): String = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.1" } catch(_: Exception){ "1.0.1" }
     @JavascriptInterface fun isProPurchased(): Boolean = getSharedPreferences("hesabyar_prefs", MODE_PRIVATE).getBoolean("isPro", false)
     @JavascriptInterface fun verifyPurchase(): Boolean = false
+    @JavascriptInterface fun scanBarcode() {
+      runOnUiThread {
+        try {
+          val options = ScanOptions().setDesiredBarcodeFormats(ScanOptions.ALL_CODE_TYPES)
+            .setPrompt("بارکد کالا را داخل کادر قرار دهید")
+            .setBeepEnabled(false).setOrientationLocked(false)
+          barcodeLauncher.launch(options)
+        } catch (e: Exception) {
+          Toast.makeText(this@MainActivity, "اجرای دوربین ناموفق بود: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+      }
+    }
 
     @JavascriptInterface fun scheduleReminder(id: Int, title: String, triggerAtMillis: Long) {
       runOnUiThread {
