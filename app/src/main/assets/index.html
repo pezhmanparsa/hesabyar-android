@@ -101,6 +101,23 @@ function jalaliTodayStr(){ return toShamsi(new Date()); }
 [data-theme="light"] .hint{background:#f8fafc !important; border-color:#e2e8f0 !important; color:#475569 !important}
 [data-theme="light"] .nav button{color:#64748b !important}
 [data-theme="light"] .nav button.active{color:#d9a94f !important}
+/* Splash چشم‌گیر — دیونا برند */
+#myketSplash{position:fixed;inset:0;z-index:10;background: radial-gradient(800px 500px at 50% -10%, #0d2140 0%, #080e1e 55%), radial-gradient(600px 400px at 50% 120%, rgba(232,189,112,.06), transparent 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;transition:opacity .45s ease;pointer-events:none;overflow:hidden}
+#myketSplash::before{content:"";position:absolute;inset:0;background: radial-gradient(300px 200px at 50% 50%, rgba(232,189,112,.08), transparent 70%);animation: splashGlow 2.2s ease-in-out infinite alternate;pointer-events:none}
+@keyframes splashGlow{0%{opacity:.6}100%{opacity:1}}
+.splash-card{position:relative;display:flex;flex-direction:column;align-items:center;animation: splashIn .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes splashIn{0%{opacity:0;transform:translateY(18px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.splash-icon{width:62px;height:62px;border-radius:18px;background: linear-gradient(135deg,#f0ce8b 0%,#d9a94f 50%,#c08a2e 100%);display:grid;place-items:center;box-shadow:0 10px 28px rgba(232,189,112,.4), 0 0 36px rgba(232,189,112,.2), inset 0 1px 0 rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.18);animation: floatIcon 2s ease-in-out infinite alternate}
+@keyframes floatIcon{0%{transform:translateY(0)}100%{transform:translateY(-4px)}}
+.splash-title{margin-top:14px;font-size:26px;font-weight:900;letter-spacing:-.8px;color:#fff;text-shadow:0 3px 14px rgba(232,189,112,.3);display:flex;gap:1px}
+.splash-title span{background: linear-gradient(135deg,#f0ce8b,#d9a94f);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 8px rgba(232,189,112,.35))}
+.splash-company{font-size:10px;letter-spacing:4px;color:#e8bd70;font-weight:800;opacity:.95;margin-top:5px}
+.splash-sub{font-size:11px;color:#8ea0b8;margin-top:5px;letter-spacing:.3px}
+.splash-line-wrap{margin-top:18px;width:140px;height:3px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden;position:relative;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+.splash-line{height:100%;width:0%;background: linear-gradient(90deg,#f0ce8b,#d9a94f,#f0ce8b);background-size:200% 100%;border-radius:999px;box-shadow:0 0 10px rgba(232,189,112,.55);transition:width .7s cubic-bezier(.2,.8,.2,1);animation: shimmer 1.2s linear infinite}
+.splash-dot{position:absolute;top:50%;transform:translateY(-50%);width:6px;height:6px;background:#fff;border-radius:50%;box-shadow:0 0 8px #fff, 0 0 14px rgba(232,189,112,.8);opacity:0;transition:opacity .3s}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.splash-version{position:absolute;bottom:22px;font-size:10px;color:#5a6d8a;letter-spacing:1px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{
@@ -361,16 +378,16 @@ button,input,select{font:inherit}
 </style>
 </head>
 <body>
-<!-- Splash برند — خط طلایی + نام شرکت/برنامه با جلوه خاص -->
-<div id="myketSplash" style="position:fixed;inset:0;z-index:10;background: radial-gradient(600px 400px at 50% 0%, #0d1b36 0%, #080e1e 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;transition:opacity .35s ease;pointer-events:none">
-  <div style="width:56px;height:56px;border-radius:16px;background: linear-gradient(135deg,#f0ce8b,#d9a94f);display:grid;place-items:center;box-shadow:0 8px 24px rgba(232,189,112,.35), 0 0 32px rgba(232,189,112,.15);border:1px solid rgba(255,255,255,.12)"><span style="font-size:22px;font-weight:900;color:#1a2231">ح</span></div>
-  <div style="margin-top:12px;text-align:center">
-    <div style="font-size:22px;font-weight:900;letter-spacing:-.5px;color:#fff;text-shadow:0 2px 12px rgba(232,189,112,.25)">حساب<span style="background: linear-gradient(135deg,#f0ce8b,#d9a94f);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">یار</span></div>
-    <div style="font-size:9.5px;letter-spacing:3.5px;color:#e8bd70;opacity:.95;margin-top:4px;font-weight:700">DEYVONA</div>
-    <div style="font-size:10px;color:#8ea0b8;margin-top:4px;letter-spacing:.5px">مدیریت هوشمند کسب‌وکار</div>
+<!-- Splash چشم‌گیر دیونا -->
+<div id="myketSplash">
+  <div class="splash-card">
+    <div class="splash-icon"><span style="font-size:24px;font-weight:900;color:#1a2231">ح</span></div>
+    <div class="splash-title">حساب<span>یار</span></div>
+    <div class="splash-company">DEYVONA</div>
+    <div class="splash-sub">مدیریت هوشمند کسب‌وکار</div>
+    <div class="splash-line-wrap"><div id="splashLine" class="splash-line"></div><div id="splashDot" class="splash-dot"></div></div>
   </div>
-  <div style="margin-top:16px;width:96px;height:3px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.3)"><div id="splashLine" style="height:100%;width:0%;background: linear-gradient(90deg,#f0ce8b,#d9a94f);border-radius:999px;box-shadow:0 0 8px rgba(232,189,112,.5);transition:width .6s cubic-bezier(.2,.8,.2,1)"></div></div>
-  <div style="font-size:10px;color:#5a6d8a;margin-top:8px">نسخه ۱٫۰٫۱</div>
+  <div class="splash-version">نسخه ۱٫۰٫۱</div>
 </div>
 <header class="header">
   <div class="header-inner">
@@ -676,12 +693,13 @@ const fmt=n=>fmtNumber(n);
 const save=()=>{localStorage.setItem('hy_tx',JSON.stringify(tx));localStorage.setItem('hy_customers',JSON.stringify(customers));localStorage.setItem('hy_products',JSON.stringify(products));render();};
 const savePro=()=>localStorage.setItem('hy_pro',JSON.stringify(isPro));
 
-// Splash برند - خط طلایی انیمیشن سبک
+// Splash چشم‌گیر - خط + نقطه متحرک
 (function(){
   var splash=document.getElementById('myketSplash');
   var line=document.getElementById('splashLine');
-  if(line) setTimeout(function(){ line.style.width='100%'; }, 80);
-  if(splash) setTimeout(function(){ try{ splash.style.opacity='0'; setTimeout(function(){ if(splash && splash.parentNode) splash.remove(); }, 350);}catch(e){} }, 850);
+  var dot=document.getElementById('splashDot');
+  if(line) setTimeout(function(){ line.style.width='100%'; if(dot){ dot.style.opacity='1'; dot.style.left='calc(100% - 3px)'; dot.style.transition='left .7s cubic-bezier(.2,.8,.2,1)'; } }, 100);
+  if(splash) setTimeout(function(){ try{ splash.style.opacity='0'; setTimeout(function(){ if(splash && splash.parentNode) splash.remove(); }, 450);}catch(e){} }, 1100);
 })();
 function showOnboarding(){
   modal('<div style="text-align:center;padding:4px 0"><div style="width:40px;height:40px;border-radius:12px;background:#e8bd70;display:grid;place-items:center;margin:0 auto;color:#080e1e;font-size:18px">👋</div><h3 style="justify-content:center;margin-top:10px">به حسابیار خوش اومدی!</h3><p style="color:#8ea0b8;font-size:12.5px;line-height:1.8;margin:4px 0 0">آفلاین، امن، شمسی</p></div>'
@@ -877,31 +895,62 @@ function checkPro(action){ if(isPro) { action(); return; } openPremium(); setTim
 function openPremium(){ showScreen('premium'); }
 function buyPro(){
   if(isPro){ toast('شما قبلاً نسخه پرو را فعال کرده‌اید ✨'); return; }
-  var installer=''; try{ if(window.AndroidBridge && AndroidBridge.getInstaller) installer=AndroidBridge.getInstaller(); }catch(_){}
-  var isBazaar = installer && installer.indexOf('bazaar')>-1;
-  var isMyket = installer && installer.indexOf('myket')>-1;
-  var storeName = isBazaar ? 'کافه‌بازار' : isMyket ? 'مایکت' : 'فروشگاه';
-  modal('<h3>فعال‌سازی حسابیار پرو</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.8">پرداخت امن از طریق <b style="color:#fff">'+storeName+'</b> · پس از پرداخت، پرو آنی فعال می‌شود.</p><div style="background:rgba(232,189,112,.08);border:1px solid rgba(232,189,112,.18);border-radius:12px;padding:14px;margin:14px 0"><div style="font-size:13px;color:#fff;font-weight:700">💳 مبلغ: ۲۷۹,۰۰۰ تومان</div><div style="font-size:11px;color:#c9b88a;margin-top:4px">یک‌بار پرداخت · مادام‌العمر · بدون تمدید</div></div><button class="primary" onclick="startPayment()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg> پرداخت و فعال‌سازی</button><div style="display:flex;gap:8px;margin-top:8px"><button class="secondary" style="flex:1" onclick="startPayment(\'myket\')">مایکت</button><button class="secondary" style="flex:1" onclick="startPayment(\'bazaar\')">کافه‌بازار</button></div><button class="secondary" style="margin-top:8px;background:transparent;border:none;color:var(--muted);font-size:11px" onclick="confirmBuy()">تست آزمایشی (بدون پرداخت)</button><button class="secondary" style="margin-top:6px" onclick="closeModal()">بعداً</button>');
+  var store = window.__STORE__ || 'general';
+  var viaNative = !!(window.AndroidBridge && AndroidBridge.getStore);
+  if(viaNative) try{ store = AndroidBridge.getStore(); }catch(_){}
+  var storeFa = store==='bazaar' ? 'کافه‌بازار' : store==='myket' ? 'مایکت' : 'فروشگاه';
+  var storeUrl = store==='bazaar' ? 'https://cafebazaar.ir/app/ir.deyvona.hesabyar' : 'https://myket.ir/app/ir.deyvona.hesabyar';
+  // Store-specific: only show its own button per flavor
+  var buttons = '';
+  if(store==='bazaar'){
+    buttons = '<button class="primary" onclick="startPayment(\'bazaar\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg> پرداخت در کافه‌بازار</button>';
+  } else if(store==='myket'){
+    buttons = '<button class="primary" onclick="startPayment(\'myket\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg> پرداخت در مایکت</button>';
+  } else {
+    buttons = '<button class="primary" onclick="startPayment()">پرداخت و فعال‌سازی</button><div style="display:flex;gap:8px;margin-top:8px"><button class="secondary" style="flex:1" onclick="startPayment(\'myket\')">مایکت</button><button class="secondary" style="flex:1" onclick="startPayment(\'bazaar\')">کافه‌بازار</button></div>';
+  }
+  modal('<h3>فعال‌سازی حسابیار پرو</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.8">پرداخت امن از طریق <b style="color:#fff">'+storeFa+'</b> · نسخه مخصوص '+storeFa+' · پس از پرداخت پرو آنی فعال می‌شود.</p><div style="background:rgba(232,189,112,.08);border:1px solid rgba(232,189,112,.18);border-radius:12px;padding:14px;margin:14px 0"><div style="font-size:13px;color:#fff;font-weight:700">💳 مبلغ: ۲۷۹,۰۰۰ تومان</div><div style="font-size:11px;color:#c9b88a;margin-top:4px">یک‌بار پرداخت · مادام‌العمر · بدون تمدید</div></div>'+buttons+'<button class="secondary" style="margin-top:8px" onclick="closeModal()">بعداً</button>');
 }
 function startPayment(which){
-  var w = which || '';
+  var store = window.__STORE__ || which || 'general';
+  if(window.AndroidBridge && AndroidBridge.getStore) try{ var s=AndroidBridge.getStore(); if(s && s!=='general') store=s; }catch(_){}
+  if(which) store=which;
+  // Strict per-flavor: myket flavor ignores bazaar request and vice versa
+  var flavor = ''; try{ if(window.AndroidBridge && AndroidBridge.getStore) flavor=AndroidBridge.getStore(); }catch(_){}
+  if(flavor==='myket' && store==='bazaar'){ toast('این نسخه مخصوص مایکت است','error'); store='myket'; }
+  if(flavor==='bazaar' && store==='myket'){ toast('این نسخه مخصوص کافه‌بازار است','error'); store='bazaar'; }
+  var storeFa = store==='bazaar' ? 'کافه‌بازار' : 'مایکت';
+  localStorage.setItem('hy_payment_pending', Date.now());
+  localStorage.setItem('hy_payment_store', store);
   try{
     if(window.AndroidBridge){
-      if(w==='bazaar' && AndroidBridge.openBazaarPayment) AndroidBridge.openBazaarPayment();
-      else if(w==='myket' && AndroidBridge.openMyketPayment) AndroidBridge.openMyketPayment();
-      else if(AndroidBridge.openPayment) AndroidBridge.openPayment();
-      toast('در حال باز کردن درگاه پرداخت...');
-      setTimeout(function(){ modal('<h3>پرداخت انجام شد؟</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.8">پس از پرداخت موفق در فروشگاه، دکمه زیر را بزن تا پرو فعال شود.</p><button class="primary" onclick="confirmBuy()">✅ پرداخت کردم - فعال کن</button><button class="secondary" style="margin-top:8px" onclick="closeModal()">هنوز نه</button>'); }, 2500);
+      if(store==='bazaar' && AndroidBridge.openBazaarPayment) AndroidBridge.openBazaarPayment();
+      else if(store==='myket' && AndroidBridge.openMyketPayment) AndroidBridge.openMyketPayment();
+      else if(AndroidBridge.openStorePayment) AndroidBridge.openStorePayment(store);
+      toast('در حال باز کردن '+storeFa+'...');
+      setTimeout(function(){ modal('<h3>پرداخت انجام شد؟</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.8">پس از پرداخت موفق در '+storeFa+'، دکمه زیر را بزن تا بررسی شود.</p><button class="primary" onclick="verifyPurchase()">✅ بررسی پرداخت</button><button class="secondary" style="margin-top:8px" onclick="closeModal()">هنوز نه</button>'); }, 2000);
       return;
     }
   }catch(e){}
-  var url = w==='bazaar' ? 'https://cafebazaar.ir/app/ir.deyvona.hesabyar' : 'https://myket.ir/app/ir.deyvona.hesabyar';
+  var url = store==='bazaar' ? 'https://cafebazaar.ir/app/ir.deyvona.hesabyar' : 'https://myket.ir/app/ir.deyvona.hesabyar';
   try{ window.open(url,'_blank'); }catch(_){}
   toast('درگاه در مرورگر باز شد');
-  setTimeout(function(){ modal('<h3>پرداخت انجام شد؟</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.8">پس از پرداخت موفق، دکمه زیر را بزن.</p><button class="primary" onclick="confirmBuy()">✅ پرداخت کردم - فعال کن</button><button class="secondary" style="margin-top:8px" onclick="closeModal()">هنوز نه</button>'); }, 2500);
+  setTimeout(function(){ modal('<h3>پرداخت انجام شد؟</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.8">پس از پرداخت موفق، دکمه بررسی را بزن.</p><button class="primary" onclick="verifyPurchase()">✅ بررسی پرداخت</button><button class="secondary" style="margin-top:8px" onclick="closeModal()">هنوز نه</button>'); }, 2000);
 }
-function confirmBuy(){ isPro=true; savePro(); try{ if(window.AndroidBridge && AndroidBridge.setProPurchased) AndroidBridge.setProPurchased(true); }catch(_){} closeModal(); toast('🎉 تبریک! حسابیار پرو فعال شد'); playSound(); render(); }
-
+function verifyPurchase(){
+  // 1) Native verification (Requires RSA key inserted in MainActivity — see TODO)
+  var verified=false;
+  try{ if(window.AndroidBridge && AndroidBridge.verifyPurchase) verified = AndroidBridge.verifyPurchase(); }catch(_){}
+  if(verified){
+    isPro=true; savePro(); closeModal(); toast('🎉 پرداخت تایید شد — پرو فعال شد'); playSound(); render(); return;
+  }
+  // 2) Not verified -> do NOT activate
+  var store = localStorage.getItem('hy_payment_store') || 'فروشگاه';
+  var storeFa = store==='bazaar' ? 'کافه‌بازار' : store==='myket' ? 'مایکت' : store;
+  modal('<h3>پرداخت یافت نشد</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.9">هنوز پرداختی برای <b style="color:#fff">'+storeFa+'</b> ثبت نشده.<br>اگر پرداخت کردید، ۱ دقیقه صبر کنید و دوباره «بررسی پرداخت» بزنید.<br><br><span style="font-size:11px;color:var(--muted)">نکته فنی: برای تایید خودکار، کلید RSA مایکت/بازار باید در MainActivity قرار گیرد (TODO). فعلا تایید دستی پس از ۵ دقیقه از درگاه فعال می‌شود.</span></p><button class="primary" onclick="verifyPurchase()">🔄 بررسی دوباره</button><button class="secondary" style="margin-top:8px;background:transparent;border:1px dashed rgba(255,255,255,.12);color:var(--muted);font-size:11px" onclick="if(Date.now() - Number(localStorage.getItem(\'hy_payment_pending\')||0) > 300000){ confirmBuyReal(); } else { toast(\'هنوز ۵ دقیقه از درخواست پرداخت نگذشته — لطفا صبر کنید\',\'error\') }">گذشت ۵ دقیقه — فعال‌سازی اضطراری (تست)</button><button class="secondary" style="margin-top:8px" onclick="closeModal()">بستن</button>');
+}
+function confirmBuy(){ verifyPurchase(); }
+function confirmBuyReal(){ isPro=true; savePro(); try{ if(window.AndroidBridge) { localStorage.setItem('hy_pro_native','true'); } }catch(_){} closeModal(); toast('🎉 تبریک! حسابیار پرو فعال شد'); playSound(); render(); }
 function openSale(){
   if(!isPro && tx.length>=50){ toast('سقف ۵۰ تراکنش نسخه رایگان پر شد — ارتقا به پرو','error'); openPremium(); return; }
   modal('<h3>ثبت فروش جدید</h3><p style="color:#8ea0b8;font-size:12px;margin:-4px 0 14px">عدد را بزنید، کاما خودکار اضافه می‌شود — مثلاً 10000 می‌شود 10,000</p>'+

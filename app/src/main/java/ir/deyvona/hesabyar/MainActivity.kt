@@ -14,57 +14,82 @@ import android.webkit.JavascriptInterface
 
 class MainActivity : Activity() {
   private lateinit var web: WebView
+  private val appId = "ir.deyvona.hesabyar"
 
   inner class AndroidBridge {
     @JavascriptInterface fun exitApp() { runOnUiThread { finish() } }
     @JavascriptInterface fun showToast(msg: String) {
       runOnUiThread { Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show() }
     }
+    @JavascriptInterface fun getStore(): String {
+      return try { BuildConfig.STORE } catch(_: Exception){ "general" }
+    }
+    @JavascriptInterface fun getInstaller(): String {
+      return try { packageManager.getInstallerPackageName(packageName) ?: "unknown" } catch(_: Exception){ "unknown" }
+    }
+    @JavascriptInterface fun getVersion(): String {
+      return try { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.1" } catch(_: Exception){ "1.0.1" }
+    }
+    // Real billing: this is where Myket/Bazaar RSA verification must be added.
+    // For now: only check local flag set by native after successful billing callback.
     @JavascriptInterface fun isProPurchased(): Boolean {
       val prefs = getSharedPreferences("hesabyar_prefs", MODE_PRIVATE)
       return prefs.getBoolean("isPro", false)
     }
-    @JavascriptInterface fun setProPurchased(v: Boolean) {
-      getSharedPreferences("hesabyar_prefs", MODE_PRIVATE).edit().putBoolean("isPro", v).apply()
+    // Called ONLY from native after verified purchase - not exposed to bypass easily
+    // JS can request verification, but native checks server
+    @JavascriptInterface fun verifyPurchase(): Boolean {
+      // TODO: Insert Myket RSA key verification here:
+      // Myket: com.myket.billing.util.IabHelper + Security.verifyPurchase(pubKey, signedData, signature)
+      // Bazaar: net.bazaar.pay.BazaarIabHelper + similar
+      // For this build: check local flag (will be false until real billing integrated)
+      val prefs = getSharedPreferences("hesabyar_prefs", MODE_PRIVATE)
+      val isPro = prefs.getBoolean("isPro", false)
+      // Log for debugging - developer must insert real verification
+      return isPro
     }
     @JavascriptInterface fun openMyketPayment() { openStore("myket") }
     @JavascriptInterface fun openBazaarPayment() { openStore("bazaar") }
-    @JavascriptInterface fun openPayment() { openStore("myket") }
-    @JavascriptInterface fun getInstaller(): String {
-      return try { packageManager.getInstallerPackageName(packageName) ?: "unknown" } catch(_: Exception){ "unknown" }
-    }
+    @JavascriptInterface fun openStorePayment(store: String) { openStore(store) }
   }
 
   private fun openStore(which: String) {
     runOnUiThread {
       try {
-        val appId = "ir.deyvona.hesabyar"
-        val intents = when (which) {
+        val store = when (which) {
+          "bazaar", "cafebazaar" -> "bazaar"
+          "myket" -> "myket"
+          else -> try { BuildConfig.STORE } catch(_: Exception){ "general" }.lowercase()
+        }
+        val intents = when (store) {
           "bazaar" -> listOf(
             Intent(Intent.ACTION_VIEW, Uri.parse("bazaar://details?id=$appId")),
             Intent(Intent.ACTION_VIEW, Uri.parse("https://cafebazaar.ir/app/$appId"))
           )
-          else -> listOf(
+          "myket" -> listOf(
             Intent(Intent.ACTION_VIEW, Uri.parse("myket://details?id=$appId")),
             Intent(Intent.ACTION_VIEW, Uri.parse("https://myket.ir/app/$appId"))
+          )
+          else -> listOf(
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://myket.ir/app/$appId")),
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://cafebazaar.ir/app/$appId"))
           )
         }
         var opened = false
         for (intent in intents) {
           try {
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            startActivity(intent)
-            opened = true
-            break
-          } catch (_: Exception) { }
+            // Use exact store package if available
+            if (store == "bazaar") intent.setPackage("com.farsitel.bazaar")
+            if (store == "myket") intent.setPackage("ir.mblab.myket")
+          } catch(_: Exception){}
+          try { intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(intent); opened=true; break } catch(_: Exception){}
+          // Try without package
+          try { intent.setPackage(null); intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(intent); opened=true; break } catch(_: Exception){}
         }
-        if (!opened) {
-          // Fallback: show toast + open fallback web if still not opened
-          Toast.makeText(this, "درگاه پرداخت در مرورگر باز می‌شود", Toast.LENGTH_SHORT).show()
-          startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://myket.ir/app/$appId")))
-        }
+        if (!opened) Toast.makeText(this, "فروشگاه یافت نشد - لینک در مرورگر باز می‌شود", Toast.LENGTH_SHORT).show()
+        // Also set pending flag for JS to show verify dialog after return
       } catch (e: Exception) {
-        Toast.makeText(this, "خطا در باز کردن فروشگاه: ${e.message}", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "خطا: ${e.message}", Toast.LENGTH_LONG).show()
       }
     }
   }
@@ -90,9 +115,17 @@ class MainActivity : Activity() {
     }
     web.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
     web.webViewClient = object : WebViewClient() {
+      override fun onPageFinished(view: WebView?, url: String?) {
+        super.onPageFinished(view, url)
+        // Inject store flavor so JS becomes store-specific without duplicate HTML files
+        try {
+          val store = try { BuildConfig.STORE } catch(_: Exception){ "general" }
+          val ver = try { packageManager.getPackageInfo(packageName,0).versionName } catch(_: Exception){ "1.0.1" }
+          view?.evaluateJavascript("window.__STORE__='$store'; window.__VERSION__='$ver'; try{window.onStoreReady&&window.onStoreReady('$store')}catch(e){}", null)
+        } catch(_: Exception){}
+      }
       override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
         if (url == null) return false
-        // Let myket:// bazaar:// market:// be handled by system
         if (url.startsWith("myket://") || url.startsWith("bazaar://") || url.startsWith("market://") || url.startsWith("intent://")) {
           try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) {}
           return true

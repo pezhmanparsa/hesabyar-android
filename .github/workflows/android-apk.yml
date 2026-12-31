@@ -1,7 +1,7 @@
 name: Build Hesabyar APK
 on:
   push:
-    branches: [main]
+    branches: [main, arena/4777f316-hesabyar-android, arena/**]
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,28 +20,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build debug APK
-        run: gradle --no-daemon clean assembleDebug
-      - name: Upload APK
+      - name: Build all flavors (myket, bazaar, general)
+        run: gradle --no-daemon clean assembleMyketDebug assembleBazaarDebug assembleGeneralDebug
+      - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: hesabyar-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: hesabyar-all-apks
+          path: |
+            app/build/outputs/apk/myket/debug/*.apk
+            app/build/outputs/apk/bazaar/debug/*.apk
+            app/build/outputs/apk/general/debug/*.apk
           if-no-files-found: error
           retention-days: 14
-      - name: Commit APK to branch for download
+      - name: Commit APKs to branch for download
         if: success()
         run: |
           echo "Branch: ${{ github.ref_name }}"
           echo "Ref: ${{ github.ref }}"
           mkdir -p releases
-          cp app/build/outputs/apk/debug/app-debug.apk releases/hesabyar-debug.apk
+          cp app/build/outputs/apk/myket/debug/app-myket-debug.apk releases/hesabyar-myket-debug.apk
+          cp app/build/outputs/apk/bazaar/debug/app-bazaar-debug.apk releases/hesabyar-bazaar-debug.apk
+          cp app/build/outputs/apk/general/debug/app-general-debug.apk releases/hesabyar-debug.apk
           ls -lh releases/
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add releases/hesabyar-debug.apk
-          # Also add a version with branch name for clarity
-          cp app/build/outputs/apk/debug/app-debug.apk releases/hesabyar-${{ github.ref_name }}-debug.apk || true
-          git add releases/hesabyar-${{ github.ref_name }}-debug.apk || true
-          git commit -m "ci: add APK build for ${{ github.ref_name }} - ${{ github.sha }}" || echo "nothing to commit"
+          git add releases/hesabyar-myket-debug.apk releases/hesabyar-bazaar-debug.apk releases/hesabyar-debug.apk
+          cp app/build/outputs/apk/myket/debug/app-myket-debug.apk releases/hesabyar-${{ github.ref_name }}-myket-debug.apk || true
+          cp app/build/outputs/apk/bazaar/debug/app-bazaar-debug.apk releases/hesabyar-${{ github.ref_name }}-bazaar-debug.apk || true
+          git add releases/hesabyar-${{ github.ref_name }}-myket-debug.apk releases/hesabyar-${{ github.ref_name }}-bazaar-debug.apk || true
+          git commit -m "ci: add MYKET+BAZAAR APKs for ${{ github.ref_name }} - ${{ github.sha }}" || echo "nothing to commit"
           git push origin HEAD:${{ github.ref_name }} || echo "push failed"
