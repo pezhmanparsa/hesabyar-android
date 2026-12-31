@@ -14,7 +14,6 @@ import android.webkit.JavascriptInterface
 
 class MainActivity : Activity() {
   private lateinit var web: WebView
-  private val appId = "ir.deyvona.hesabyar"
 
   inner class AndroidBridge {
     @JavascriptInterface fun exitApp() { runOnUiThread { finish() } }
@@ -23,6 +22,12 @@ class MainActivity : Activity() {
     }
     @JavascriptInterface fun getStore(): String {
       return try { BuildConfig.STORE } catch(_: Exception){ "general" }
+    }
+    @JavascriptInterface fun getStoreUrl(): String {
+      return try { BuildConfig.STORE_URL } catch(_: Exception){ "https://myket.ir/app/ir.deyvona.hesabyar" }
+    }
+    @JavascriptInterface fun getStoreNameFa(): String {
+      return try { BuildConfig.STORE_NAME_FA } catch(_: Exception){ "فروشگاه" }
     }
     @JavascriptInterface fun getInstaller(): String {
       return try { packageManager.getInstallerPackageName(packageName) ?: "unknown" } catch(_: Exception){ "unknown" }
@@ -46,28 +51,22 @@ class MainActivity : Activity() {
   private fun openStore(which: String) {
     runOnUiThread {
       try {
+        // Flavor-enforced: bazaar flavor can ONLY open bazaar, myket only myket
         val flavor = try { BuildConfig.STORE } catch(_: Exception){ "general" }.lowercase()
-        // Enforce flavor: bazaar flavor NEVER opens myket and vice versa
-        val store = when {
-          flavor == "bazaar" -> "bazaar"
-          flavor == "myket" -> "myket"
-          which.lowercase() in listOf("bazaar","cafebazaar") -> "bazaar"
-          which.lowercase() == "myket" -> "myket"
-          else -> flavor.ifEmpty { "general" }
-        }
-        val webUrl = if (store == "bazaar") "https://cafebazaar.ir/app/$appId" else "https://myket.ir/app/$appId"
-        val schemeUrl = if (store == "bazaar") "bazaar://details?id=$appId" else "myket://details?id=$appId"
-        val storePkg = if (store == "bazaar") "com.farsitel.bazaar" else "ir.mblab.myket"
+        val storeUrl = try { BuildConfig.STORE_URL } catch(_: Exception){ if (which.lowercase().contains("bazaar")) "https://cafebazaar.ir/app/ir.deyvona.hesabyar" else "https://myket.ir/app/ir.deyvona.hesabyar" }
+        val schemeUrl = try { BuildConfig.STORE_SCHEME } catch(_: Exception){ if (which.lowercase().contains("bazaar")) "bazaar://details?id=ir.deyvona.hesabyar" else "myket://details?id=ir.deyvona.hesabyar" }
+        val storePkg = try { BuildConfig.STORE_PKG } catch(_: Exception){ if (which.lowercase().contains("bazaar")) "com.farsitel.bazaar" else "ir.mblab.myket" }
+        val storeFa = try { BuildConfig.STORE_NAME_FA } catch(_: Exception){ if (storeUrl.contains("bazaar")) "کافه‌بازار" else "مایکت" }
 
         var opened = false
-        // 1) Try scheme with store package
+        // 1) scheme with store package
         try {
           val i = Intent(Intent.ACTION_VIEW, Uri.parse(schemeUrl))
           i.setPackage(storePkg)
           i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
           startActivity(i); opened = true
         } catch (_: Exception) {}
-        // 2) Try scheme without package
+        // 2) scheme without package
         if (!opened) {
           try {
             val i = Intent(Intent.ACTION_VIEW, Uri.parse(schemeUrl))
@@ -75,19 +74,16 @@ class MainActivity : Activity() {
             startActivity(i); opened = true
           } catch (_: Exception) {}
         }
-        // 3) Try web URL (always opens in browser, store-specific)
+        // 3) web URL (flavor-specific, never cross-store)
         if (!opened) {
           try {
-            val i = Intent(Intent.ACTION_VIEW, Uri.parse(webUrl))
+            val i = Intent(Intent.ACTION_VIEW, Uri.parse(storeUrl))
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(i); opened = true
           } catch (_: Exception) {}
         }
         if (!opened) Toast.makeText(this, "فروشگاه یافت نشد", Toast.LENGTH_SHORT).show()
-        else {
-          val storeFa = if (store == "bazaar") "کافه‌بازار" else "مایکت"
-          Toast.makeText(this, "در حال باز کردن $storeFa...", Toast.LENGTH_SHORT).show()
-        }
+        else Toast.makeText(this, "در حال باز کردن $storeFa...", Toast.LENGTH_SHORT).show()
       } catch (e: Exception) {
         Toast.makeText(this, "خطا: ${e.message}", Toast.LENGTH_LONG).show()
       }
@@ -119,7 +115,8 @@ class MainActivity : Activity() {
         super.onPageFinished(view, url)
         try {
           val ver = try { packageManager.getPackageInfo(packageName,0).versionName } catch(_: Exception){ "1.0.1" }
-          view?.evaluateJavascript("window.__VERSION__='$ver'; try{window.onStoreReady&&window.onStoreReady(window.__STORE__)}catch(e){}", null)
+          val store = try { BuildConfig.STORE } catch(_: Exception){ "general" }
+          view?.evaluateJavascript("window.__VERSION__='$ver'; window.__STORE__='$store'; try{window.onStoreReady&&window.onStoreReady('$store')}catch(e){}", null)
         } catch(_: Exception){}
       }
       override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
@@ -133,11 +130,12 @@ class MainActivity : Activity() {
     }
     web.webChromeClient = WebChromeClient()
     setContentView(web)
-    // Synchronous store injection - guarantees __STORE__ is correct before any JS runs (fixes bazaar->myket bug)
+    // Variant-aware injection: each flavor has its own assets/index.html with correct store, but keep fallback
     try {
       val store = try { BuildConfig.STORE } catch(_: Exception){ "general" }
       val html = assets.open("index.html").bufferedReader(Charsets.UTF_8).use { it.readText() }
-      val injected = html.replace("__STORE_PLACEHOLDER__", store)
+      // If assets already has correct store (variant asset), placeholder may not exist - still replace if present
+      val injected = if (html.contains("__STORE_PLACEHOLDER__")) html.replace("__STORE_PLACEHOLDER__", store) else html
       web.loadDataWithBaseURL("file:///android_asset/", injected, "text/html", "utf-8", null)
     } catch (e: Exception) {
       web.loadUrl("file:///android_asset/index.html")

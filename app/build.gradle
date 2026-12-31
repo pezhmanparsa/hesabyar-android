@@ -12,8 +12,8 @@ android {
     buildFeatures { buildConfig true }
     flavorDimensions "store"
     productFlavors {
-        myket { dimension "store"; buildConfigField "String", "STORE", "\"myket\""; versionNameSuffix "-myket" }
-        bazaar { dimension "store"; buildConfigField "String", "STORE", "\"bazaar\""; versionNameSuffix "-bazaar" }
-        general { dimension "store"; buildConfigField "String", "STORE", "\"general\""; }
+        myket { dimension "store"; buildConfigField "String", "STORE", "\"myket\""; buildConfigField "String", "STORE_URL", "\"https://myket.ir/app/ir.deyvona.hesabyar\""; buildConfigField "String", "STORE_SCHEME", "\"myket://details?id=ir.deyvona.hesabyar\""; buildConfigField "String", "STORE_PKG", "\"ir.mblab.myket\""; buildConfigField "String", "STORE_NAME_FA", "\"مایکت\""; versionNameSuffix "-myket" }
+        bazaar { dimension "store"; buildConfigField "String", "STORE", "\"bazaar\""; buildConfigField "String", "STORE_URL", "\"https://cafebazaar.ir/app/ir.deyvona.hesabyar\""; buildConfigField "String", "STORE_SCHEME", "\"bazaar://details?id=ir.deyvona.hesabyar\""; buildConfigField "String", "STORE_PKG", "\"com.farsitel.bazaar\""; buildConfigField "String", "STORE_NAME_FA", "\"کافه‌بازار\""; versionNameSuffix "-bazaar" }
+        general { dimension "store"; buildConfigField "String", "STORE", "\"general\""; buildConfigField "String", "STORE_URL", "\"https://myket.ir/app/ir.deyvona.hesabyar\""; buildConfigField "String", "STORE_SCHEME", "\"myket://details?id=ir.deyvona.hesabyar\""; buildConfigField "String", "STORE_PKG", "\"ir.mblab.myket\""; buildConfigField "String", "STORE_NAME_FA", "\"فروشگاه\""; }
     }
 }
