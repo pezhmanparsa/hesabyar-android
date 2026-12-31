@@ -361,10 +361,16 @@ button,input,select{font:inherit}
 </style>
 </head>
 <body>
-<!-- Splash سبک - 0.4 ثانیه، بدون گیر -->
-<div id="myketSplash" style="position:fixed;inset:0;z-index:10;background:#080e1e;display:flex;align-items:center;justify-content:center;gap:10px;transition:opacity .25s ease;pointer-events:none">
-  <div style="width:36px;height:36px;border-radius:10px;background:#e8bd70;display:grid;place-items:center;color:#080e1e;font-weight:900;font-size:14px">ح</div>
-  <div style="font-size:13px;font-weight:800;color:#fff">حساب<span style="color:#e8bd70">یار</span></div>
+<!-- Splash برند — خط طلایی + نام شرکت/برنامه با جلوه خاص -->
+<div id="myketSplash" style="position:fixed;inset:0;z-index:10;background: radial-gradient(600px 400px at 50% 0%, #0d1b36 0%, #080e1e 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;transition:opacity .35s ease;pointer-events:none">
+  <div style="width:56px;height:56px;border-radius:16px;background: linear-gradient(135deg,#f0ce8b,#d9a94f);display:grid;place-items:center;box-shadow:0 8px 24px rgba(232,189,112,.35), 0 0 32px rgba(232,189,112,.15);border:1px solid rgba(255,255,255,.12)"><span style="font-size:22px;font-weight:900;color:#1a2231">ح</span></div>
+  <div style="margin-top:12px;text-align:center">
+    <div style="font-size:22px;font-weight:900;letter-spacing:-.5px;color:#fff;text-shadow:0 2px 12px rgba(232,189,112,.25)">حساب<span style="background: linear-gradient(135deg,#f0ce8b,#d9a94f);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">یار</span></div>
+    <div style="font-size:9.5px;letter-spacing:3.5px;color:#e8bd70;opacity:.95;margin-top:4px;font-weight:700">DEYVONA</div>
+    <div style="font-size:10px;color:#8ea0b8;margin-top:4px;letter-spacing:.5px">مدیریت هوشمند کسب‌وکار</div>
+  </div>
+  <div style="margin-top:16px;width:96px;height:3px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.3)"><div id="splashLine" style="height:100%;width:0%;background: linear-gradient(90deg,#f0ce8b,#d9a94f);border-radius:999px;box-shadow:0 0 8px rgba(232,189,112,.5);transition:width .6s cubic-bezier(.2,.8,.2,1)"></div></div>
+  <div style="font-size:10px;color:#5a6d8a;margin-top:8px">نسخه ۱٫۰٫۱</div>
 </div>
 <header class="header">
   <div class="header-inner">
@@ -373,7 +379,7 @@ button,input,select{font:inherit}
         <div class="logo-icon"><img src="app_icon.png" alt="حسابیار" onerror="this.style.display='none'"><div style="display:none">ح</div></div>
         <div><div class="logo-title">حساب<span>یار</span></div><div class="logo-sub">DEYVONA BUSINESS</div></div>
       </div>
-      <div class="badge"><span class="badge-dot"></span> ۱٫۰٫۱ · مایکت</div>
+      <div class="badge"><span class="badge-dot"></span> نسخه ۱٫۰٫۱</div>
     </div>
     <div class="hello-card">
       <div class="hello-text">
@@ -519,7 +525,7 @@ button,input,select{font:inherit}
     <!-- Profile header — like Instagram/Parmis: avatar + business name -->
     <div class="settings-profile">
       <div class="settings-profile-ava">ح</div>
-      <div style="flex:1;min-width:0;position:relative"><div class="settings-profile-name">کسب‌وکار من · حسابیار</div><div class="settings-profile-sub" id="profileSub">۱٫۰٫۱ از مایکت · <span id="profileStatus">رایگان — ارتقا به پرو ۲۷۹هزار</span></div></div>
+      <div style="flex:1;min-width:0;position:relative"><div class="settings-profile-name">کسب‌وکار من · حسابیار</div><div class="settings-profile-sub" id="profileSub">نسخه ۱٫۰٫۱ · <span id="profileStatus">رایگان — ارتقا به پرو ۲۷۹هزار</span></div></div>
       <button class="btn-gold" style="padding:8px 14px;font-size:11px;border-radius:999px;position:relative" onclick="openPremium()">پرو ⭐</button>
     </div>
     <div class="settings-group-label">حساب و اشتراک</div>
@@ -597,7 +603,7 @@ button,input,select{font:inherit}
           <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.7">حذف تمام داده‌ها غیرقابل بازگشت است — مثل GitHub Danger Zone در پایین تنظیمات.</div>
           <button class="secondary" style="margin-top:10px;background:rgba(255,122,134,.08);border-color:rgba(255,122,134,.22);color:var(--red)" onclick="clearAllData()">حذف تمام داده‌ها — تایید لازم</button>
         </div>
-        <div style="display:flex;justify-content:space-between;margin-top:12px;padding:12px 14px;background:rgba(255,255,255,.04);border-radius:12px"><span style="font-size:12px;color:var(--muted)">۱٫۰٫۱ · مایکت · بیلد ۶۳</span><span id="themeVersionBadge" style="font-size:11px;color:var(--gold);background:rgba(232,189,112,.12);padding:5px 10px;border-radius:999px">تاریک</span></div>
+        <div style="display:flex;justify-content:space-between;margin-top:12px;padding:12px 14px;background:rgba(255,255,255,.04);border-radius:12px"><span style="font-size:12px;color:var(--muted)">نسخه ۱٫۰٫۱ · بیلد ۶۴</span><span id="themeVersionBadge" style="font-size:11px;color:var(--gold);background:rgba(232,189,112,.12);padding:5px 10px;border-radius:999px">تاریک</span></div>
       </div></div>
     </div>
     <div class="settings-group-label">درباره و پشتیبانی</div>
@@ -608,7 +614,7 @@ button,input,select{font:inherit}
       <div class="accordion-content"><div class="accordion-content-inner">
         <div class="settings-list">
           <div class="settings-row" onclick="window.open('https://deyvona.ir','_blank');toast('در حال باز کردن سایت...')"><div class="settings-row-icon" style="background:linear-gradient(135deg,#111e36,#1e3a5f)">🌐</div><div class="settings-row-text"><div class="settings-row-title">وب‌سایت دیونا</div><div class="settings-row-sub">deyvona.ir — محصولات و پشتیبانی</div></div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
-          <div class="settings-row" onclick="showPrivacy()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706)">📄</div><div class="settings-row-text"><div class="settings-row-title">حریم خصوصی و قوانین</div><div class="settings-row-sub">آفلاین • بدون ردیابی — مایکت</div></div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          <div class="settings-row" onclick="showPrivacy()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706)">📄</div><div class="settings-row-text"><div class="settings-row-title">حریم خصوصی و قوانین</div><div class="settings-row-sub">آفلاین • بدون ردیابی</div></div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
           <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#ec4899,#be185d)">💬</div><div class="settings-row-text"><div class="settings-row-title">تماس با پشتیبانی</div><div class="settings-row-sub">support@deyvona.ir — تیکت مثل پارمیس</div></div><div class="settings-row-value">تلگرام</div></div>
         </div>
         <div style="display:flex;gap:8px;margin-top:10px"><button class="secondary" style="flex:1;font-size:12px" onclick="window.open('https://instagram.com/deyvona','_blank')">اینستاگرام</button><button class="secondary" style="flex:1;font-size:12px" onclick="window.open('https://t.me/deyvona','_blank')">تلگرام</button></div>
@@ -623,7 +629,7 @@ button,input,select{font:inherit}
         <div class="settings-list">
           <div class="settings-row" onclick="showTutorial()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#34d399,#059669)">📚</div><div class="settings-row-text"><div class="settings-row-title">آموزش تصویری ۲ دقیقه‌ای</div><div class="settings-row-sub">شروع سریع — مثل Chortke/Holoo</div></div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
           <div class="settings-row" onclick="shareApp()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#6ea8ff,#4a7de0)">↗</div><div class="settings-row-text"><div class="settings-row-title">اشتراک اپ با دوستان</div><div class="settings-row-sub">لینک دعوت — deyvona.ir</div></div><div class="settings-row-value">ارسال</div></div>
-          <div class="settings-row" onclick="rateApp()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#f0ce8b,#d9a94f);color:#1a2231">⭐</div><div class="settings-row-text"><div class="settings-row-title">امتیاز در مایکت</div><div class="settings-row-sub">نظرت به ما انگیزه می‌دهد — ۵ ستاره؟</div></div><div class="settings-row-value">مایکت ★</div></div>
+          <div class="settings-row" onclick="rateApp()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#f0ce8b,#d9a94f);color:#1a2231">⭐</div><div class="settings-row-text"><div class="settings-row-title">امتیاز به حسابیار</div><div class="settings-row-sub">نظرت به ما انگیزه می‌دهد — ۵ ستاره؟</div></div><div class="settings-row-value">۵ ★</div></div>
           <div class="settings-row" onclick="toast('گزارش خطا ثبت شد — متشکریم')"><div class="settings-row-icon" style="background:linear-gradient(135deg,#ff8a95,#e85d6b)">🐞</div><div class="settings-row-text"><div class="settings-row-title">گزارش خطا / پیشنهاد</div><div class="settings-row-sub">مثل پارمیس: پاسخ سریع به تیکت</div></div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
         </div>
       </div></div>
@@ -670,10 +676,12 @@ const fmt=n=>fmtNumber(n);
 const save=()=>{localStorage.setItem('hy_tx',JSON.stringify(tx));localStorage.setItem('hy_customers',JSON.stringify(customers));localStorage.setItem('hy_products',JSON.stringify(products));render();};
 const savePro=()=>localStorage.setItem('hy_pro',JSON.stringify(isPro));
 
-// Splash سبک - حذف خودکار سریع، بدون مزاحمت
+// Splash برند - خط طلایی انیمیشن سبک
 (function(){
   var splash=document.getElementById('myketSplash');
-  if(splash) setTimeout(function(){ try{ splash.style.opacity='0'; setTimeout(function(){ if(splash && splash.parentNode) splash.remove(); }, 250);}catch(e){} }, 400);
+  var line=document.getElementById('splashLine');
+  if(line) setTimeout(function(){ line.style.width='100%'; }, 80);
+  if(splash) setTimeout(function(){ try{ splash.style.opacity='0'; setTimeout(function(){ if(splash && splash.parentNode) splash.remove(); }, 350);}catch(e){} }, 850);
 })();
 function showOnboarding(){
   modal('<div style="text-align:center;padding:4px 0"><div style="width:40px;height:40px;border-radius:12px;background:#e8bd70;display:grid;place-items:center;margin:0 auto;color:#080e1e;font-size:18px">👋</div><h3 style="justify-content:center;margin-top:10px">به حسابیار خوش اومدی!</h3><p style="color:#8ea0b8;font-size:12.5px;line-height:1.8;margin:4px 0 0">آفلاین، امن، شمسی</p></div>'
@@ -682,7 +690,7 @@ function showOnboarding(){
   +'<button class="primary" style="margin-top:14px" onclick="closeModal();toast(\'شروع کن ✨\')">بزن بریم</button>');
 }
 function showPrivacy(){
-  modal('<h3>حریم خصوصی — مایکت</h3><p style="color:#8ea0b8;font-size:12.5px;line-height:1.9">حسابیار <b style="color:#fff">کاملاً آفلاین</b> است — داده‌هات فقط روی گوشی خودت می‌مونه (localStorage + فایل پشتیبان). فقط وقتی عکس فاکتور به آرشیو آنلاین بفرستی، روی Supabase امن دیونا ذخیره می‌شه. هیچ ردیابی تبلیغاتی، هیچ فروش داده.<br><br>مجوزها: اینترنت (برای بکاپ ابری اختیاری)، ویبره (بازخورد لمسی)، نوتیفیکیشن (یادآور قسط — به‌زودی).<br>پشتیبانی: support@deyvona.ir · <a href=\"https://deyvona.ir/privacy\" target=\"_blank\" style=\"color:var(--gold)\">deyvona.ir/privacy</a><br>حذف داده: تنظیمات → داده → حذف همه — یک‌تپ پاک می‌شه.</p><button class=\"primary\" onclick=\"closeModal()\">متوجه شدم ✓</button>');
+  modal('<h3>حریم خصوصی</h3><p style="color:#8ea0b8;font-size:12.5px;line-height:1.9">حسابیار <b style="color:#fff">کاملاً آفلاین</b> است — داده‌هات فقط روی گوشی خودت می‌مونه (localStorage + فایل پشتیبان). فقط وقتی عکس فاکتور به آرشیو آنلاین بفرستی، روی Supabase امن دیونا ذخیره می‌شه. هیچ ردیابی تبلیغاتی، هیچ فروش داده.<br><br>مجوزها: اینترنت (برای بکاپ ابری اختیاری)، ویبره (بازخورد لمسی)، نوتیفیکیشن (یادآور قسط — به‌زودی).<br>پشتیبانی: support@deyvona.ir · <a href=\"https://deyvona.ir/privacy\" target=\"_blank\" style=\"color:var(--gold)\">deyvona.ir/privacy</a><br>حذف داده: تنظیمات → داده → حذف همه — یک‌تپ پاک می‌شه.</p><button class=\"primary\" onclick=\"closeModal()\">متوجه شدم ✓</button>');
 }
 // Theme & Sound init — with new profile + row sync (benchmarked from iOS/Material)
 (function initPrefs(){
@@ -754,9 +762,10 @@ function shareApp(){
   else { toast('deyvona.ir'); }
 }
 function rateApp(){
-  try{ window.open('https://myket.ir/app/ir.deyvona.hesabyar','_blank'); }catch(e){}
-  setTimeout(()=>{ try{ window.open('https://cafebazaar.ir/app/ir.deyvona.hesabyar','_blank'); }catch(_){} }, 600);
-  toast('ممنون — نظرت تو مایکت ثبت می‌شه ★');
+  var installer=''; try{ if(window.AndroidBridge && AndroidBridge.getInstaller) installer=AndroidBridge.getInstaller(); }catch(_){}
+  var url = installer.indexOf('bazaar')>-1 ? 'https://cafebazaar.ir/app/ir.deyvona.hesabyar' : installer.indexOf('myket')>-1 ? 'https://myket.ir/app/ir.deyvona.hesabyar' : 'https://myket.ir/app/ir.deyvona.hesabyar';
+  try{ if(window.AndroidBridge && AndroidBridge.openPayment){ if(url.indexOf('bazaar')>-1) AndroidBridge.openBazaarPayment(); else AndroidBridge.openMyketPayment(); } else window.open(url,'_blank'); }catch(e){ try{ window.open(url,'_blank'); }catch(_){} }
+  toast('ممنون — نظرت ثبت می‌شه ★');
 }
 function syncThemeUI(next){
   localStorage.setItem('hy_theme', next);
@@ -868,9 +877,30 @@ function checkPro(action){ if(isPro) { action(); return; } openPremium(); setTim
 function openPremium(){ showScreen('premium'); }
 function buyPro(){
   if(isPro){ toast('شما قبلاً نسخه پرو را فعال کرده‌اید ✨'); return; }
-  modal('<h3>فعال‌سازی حسابیار پرو</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.8">پرداخت امن از طریق درگاه کافه‌بازار · پس از پرداخت، پرو به صورت آنی فعال می‌شود.<br><b style="color:var(--gold)">شبیه‌سازی خرید برای نسخه آزمایشی:</b></p><div style="background:rgba(232,189,112,.08);border:1px solid rgba(232,189,112,.18);border-radius:12px;padding:14px;margin:14px 0"><div style="font-size:13px;color:#fff;font-weight:700">💳 مبلغ قابل پرداخت: ۲۷۹,۰۰۰ تومان</div><div style="font-size:11px;color:#c9b88a;margin-top:4px">یک‌بار پرداخت · بدون تمدید · پشتیبانی مادام‌العمر · ۴۴٪ تخفیف افتتاحیه</div></div><button class="primary" onclick="confirmBuy()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg> تایید و فعال‌سازی پرو</button><button class="secondary" style="margin-top:8px" onclick="closeModal()">بعداً</button>');
+  var installer=''; try{ if(window.AndroidBridge && AndroidBridge.getInstaller) installer=AndroidBridge.getInstaller(); }catch(_){}
+  var isBazaar = installer && installer.indexOf('bazaar')>-1;
+  var isMyket = installer && installer.indexOf('myket')>-1;
+  var storeName = isBazaar ? 'کافه‌بازار' : isMyket ? 'مایکت' : 'فروشگاه';
+  modal('<h3>فعال‌سازی حسابیار پرو</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.8">پرداخت امن از طریق <b style="color:#fff">'+storeName+'</b> · پس از پرداخت، پرو آنی فعال می‌شود.</p><div style="background:rgba(232,189,112,.08);border:1px solid rgba(232,189,112,.18);border-radius:12px;padding:14px;margin:14px 0"><div style="font-size:13px;color:#fff;font-weight:700">💳 مبلغ: ۲۷۹,۰۰۰ تومان</div><div style="font-size:11px;color:#c9b88a;margin-top:4px">یک‌بار پرداخت · مادام‌العمر · بدون تمدید</div></div><button class="primary" onclick="startPayment()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg> پرداخت و فعال‌سازی</button><div style="display:flex;gap:8px;margin-top:8px"><button class="secondary" style="flex:1" onclick="startPayment(\'myket\')">مایکت</button><button class="secondary" style="flex:1" onclick="startPayment(\'bazaar\')">کافه‌بازار</button></div><button class="secondary" style="margin-top:8px;background:transparent;border:none;color:var(--muted);font-size:11px" onclick="confirmBuy()">تست آزمایشی (بدون پرداخت)</button><button class="secondary" style="margin-top:6px" onclick="closeModal()">بعداً</button>');
 }
-function confirmBuy(){ isPro=true; savePro(); closeModal(); toast('🎉 تبریک! حسابیار پرو فعال شد — از تمام قابلیت‌ها لذت ببرید'); playSound(); render(); }
+function startPayment(which){
+  var w = which || '';
+  try{
+    if(window.AndroidBridge){
+      if(w==='bazaar' && AndroidBridge.openBazaarPayment) AndroidBridge.openBazaarPayment();
+      else if(w==='myket' && AndroidBridge.openMyketPayment) AndroidBridge.openMyketPayment();
+      else if(AndroidBridge.openPayment) AndroidBridge.openPayment();
+      toast('در حال باز کردن درگاه پرداخت...');
+      setTimeout(function(){ modal('<h3>پرداخت انجام شد؟</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.8">پس از پرداخت موفق در فروشگاه، دکمه زیر را بزن تا پرو فعال شود.</p><button class="primary" onclick="confirmBuy()">✅ پرداخت کردم - فعال کن</button><button class="secondary" style="margin-top:8px" onclick="closeModal()">هنوز نه</button>'); }, 2500);
+      return;
+    }
+  }catch(e){}
+  var url = w==='bazaar' ? 'https://cafebazaar.ir/app/ir.deyvona.hesabyar' : 'https://myket.ir/app/ir.deyvona.hesabyar';
+  try{ window.open(url,'_blank'); }catch(_){}
+  toast('درگاه در مرورگر باز شد');
+  setTimeout(function(){ modal('<h3>پرداخت انجام شد؟</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.8">پس از پرداخت موفق، دکمه زیر را بزن.</p><button class="primary" onclick="confirmBuy()">✅ پرداخت کردم - فعال کن</button><button class="secondary" style="margin-top:8px" onclick="closeModal()">هنوز نه</button>'); }, 2500);
+}
+function confirmBuy(){ isPro=true; savePro(); try{ if(window.AndroidBridge && AndroidBridge.setProPurchased) AndroidBridge.setProPurchased(true); }catch(_){} closeModal(); toast('🎉 تبریک! حسابیار پرو فعال شد'); playSound(); render(); }
 
 function openSale(){
   if(!isPro && tx.length>=50){ toast('سقف ۵۰ تراکنش نسخه رایگان پر شد — ارتقا به پرو','error'); openPremium(); return; }
