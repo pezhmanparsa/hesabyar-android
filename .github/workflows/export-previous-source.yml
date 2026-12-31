@@ -1,0 +1,27 @@
+name: Export previous Hesabyar source
+on:
+  push:
+    paths:
+      - '.github/workflows/export-previous-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+actions: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the earlier working source
+        uses: actions/checkout@v4
+        with:
+          ref: 042ce30862864e822723ad93e5eb6a1ed47f6851
+          fetch-depth: 1
+      - name: Create source ZIP
+        run: |
+          zip -r hesabyar-source-previous.zip . -x '.git/*'
+      - name: Upload source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: hesabyar-source-previous
+          path: hesabyar-source-previous.zip
+          if-no-files-found: error
