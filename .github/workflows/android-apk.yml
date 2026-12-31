@@ -17,9 +17,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build all store variants
+      - name: Build all debug store variants
         run: gradle --no-daemon clean assembleMyketDebug assembleBazaarDebug assembleGeneralDebug
-      - name: Upload APK artifacts
+      - name: Upload debug APK artifacts
         uses: actions/upload-artifact@v4
         with:
           name: hesabyar-debug-apks
@@ -29,3 +29,32 @@ jobs:
             app/build/outputs/apk/general/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Build signed release APKs when signing secrets exist
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          if [[ -z "$KEYSTORE_B64" || -z "$KEYSTORE_PASSWORD" || -z "$KEY_ALIAS" || -z "$KEY_PASSWORD" ]]; then
+            echo "Release signing secrets are not configured; signed release APK build skipped."
+            exit 0
+          fi
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/hesabyar-release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/hesabyar-release.jks" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+          gradle --no-daemon assembleMyketRelease assembleBazaarRelease assembleGeneralRelease
+      - name: Upload signed release APKs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hesabyar-signed-release-apks
+          path: |
+            app/build/outputs/apk/myket/release/*.apk
+            app/build/outputs/apk/bazaar/release/*.apk
+            app/build/outputs/apk/general/release/*.apk
+          if-no-files-found: ignore
+          retention-days: 30
