@@ -881,13 +881,27 @@ function toast(msg,type='success'){
 }
 
 function showScreen(s){
-  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
-  $(s).classList.add('active');
-  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.s===s));
-  window.scrollTo({top:0,behavior:'smooth'});
-  const lock=$('inventoryLock'); if(lock) lock.style.display = (s==='inventory' && !isPro) ? 'flex' : 'none';
-  if(s==='vault') loadVault();
-  render();
+  try {
+    const target=document.getElementById(String(s||''));
+    if(!target || !target.classList.contains('screen')) {
+      console.error('حسابیار: صفحه پیدا نشد',s);
+      toast('این بخش در دسترس نیست؛ دوباره تلاش کن','error');
+      return false;
+    }
+    document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+    target.classList.add('active');
+    document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.s===s));
+    try { window.scrollTo(0,0); } catch(_){}
+    const lock=$('inventoryLock');
+    if(lock) lock.style.display = (s==='inventory' && !isPro) ? 'flex' : 'none';
+    if(s==='vault' && typeof loadVault==='function') { try{ loadVault(); }catch(e){ console.error(e); } }
+    try { render(); } catch(e) { console.error('render after navigation',e); }
+    return true;
+  } catch(e) {
+    console.error('navigation error',e);
+    toast('خطا در باز کردن صفحه؛ دوباره تلاش کن','error');
+    return false;
+  }
 }
 function modal(html){$('modalBody').innerHTML=html;$('modal').classList.add('show');document.body.style.overflow='hidden'}
 function closeModal(){$('modal').classList.remove('show');document.body.style.overflow=''}
@@ -1318,6 +1332,14 @@ window._onBackPressed = function(){
     else { toast('خروج از برنامه...'); }
   } else { lastBack=now; toast('برای خروج دوباره دکمه بازگشت را بزنید','exit'); }
 };
+// Robust WebView navigation: handle taps even if inline handlers are not dispatched.
+document.addEventListener('click', function(ev){
+  const btn=ev.target && ev.target.closest ? ev.target.closest('.nav button[data-s]') : null;
+  if(!btn) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  showScreen(btn.dataset.s);
+}, true);
 render();
 </script>
 </body>
