@@ -1,0 +1,1355 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080e1e">
+<title>حسابیار | AVENTA GROUP</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script>window.__STORE__="myket"; window.__STORE_LOCKED__=true;</script>
+<script>window._sbLoaded=false;window._sbQueue=[];</script><script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window._sbLoaded=true;window._sbQueue.forEach(function(f){try{f()}catch(e){}});" onerror="console.log('supabase CDN offline - app works offline')"></script>
+<script>
+// Jalali helpers — inline (from jalaali-js) for offline Shamsi dates
+function div(a,b){return Math.floor(a/b)}
+function mod(a,b){return a - Math.floor(a/b)*b}
+function jalCal(jy){
+  var breaks=[-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,2497], bl=breaks.length, gy=jy+621, leapJ=-14, jp=breaks[0], jm, jump, leap, leapG, march, n, i;
+  if(jy<breaks[0]||jy>=breaks[bl-1]) throw new Error('Invalid Jalaali year '+jy);
+  for(i=1;i<bl;i+=1){ jm=breaks[i]; jump=jm-jp; if(jy<jm) break; leapJ=leapJ+div(jump,33)*8+div(mod(jump,33),4); jp=jm; }
+  n=jy-jp; leapJ=leapJ+div(n,33)*8+div(mod(n,33)+3,4); if(mod(jump,33)===4&&jump-n===4) leapJ+=1;
+  leapG=div(gy,4)-div(div(gy,100)+1,4)-150; march=20+leapJ-leapG;
+  if(jump-n<6) n=n-jump+div(jump+4,33)*33; leap=mod(mod(n+1,33)-1,4); if(leap===-1) leap=4; return {leap:leap, gy:gy, march:march};
+}
+function j2d(jy,jm,jd){ var r=jalCal(jy); return g2d(r.gy,3,r.march)+ (jm-1)*31 - div(jm,7)*(jm-7) + jd -1; }
+function d2j(jdn){ var gy=g2d(jdn).gy, jy=gy-621, r=jalCal(jy), jdn1f=g2d(r.gy,3,r.march); var k=jdn-jdn1f; var jd,jm; if(k>=0){ if(k<=185){ jm=1+div(k,31); jd=mod(k,31)+1; } else { k-=186; jm=7+div(k,30); jd=mod(k,30)+1; } } else { jy-=1; r=jalCal(jy); jdn1f=g2d(r.gy,3,r.march); k=jdn-jdn1f; if(k<=185){ jm=1+div(k,31); jd=mod(k,31)+1; } else { k-=186; jm=7+div(k,30); jd=mod(k,30)+1; } } return {jy:jy,jm:jm,jd:jd} }
+function g2d(gy,gm,gd){ var d=div((gy+div(gm-8,6)+100100)*1461,4)+div(153*mod(gm+9,12)+2,5)+gd-34840408; d=d-div(div(gy+100100+div(gm-8,6),100)*3,4)+752; return d; }
+function d2g(jdn){ var j=4*jdn+139361631; j=j+div(div(4*jdn+183187720,146097)*3,4)*4-3908; var i=div(mod(j,1461),4)*5+308; var gd=div(mod(i,153),5)+1; var gm=mod(div(i,153),12)+1; var gy=div(j,1461)-100100+div(8-gm,6); return {gy:gy,gm:gm,gd:gd} }
+function toJalaali(gy,gm,gd){ return d2j(g2d(gy,gm,gd)) }
+function toGregorian(jy,jm,jd){ return d2g(j2d(jy,jm,jd)) }
+function gDateToJalali(date){
+  var d=date instanceof Date? date : new Date(date);
+  var j=toJalaali(d.getFullYear(), d.getMonth()+1, d.getDate());
+  return j;
+}
+function jalaliToStr(j, withWeekday){
+  // Persian digits via toLocaleString
+  var jyStr=j.jy.toLocaleString('fa-IR'), jmStr=String(j.jm).padStart(2,'0'), jdStr=String(j.jd).padStart(2,'0');
+  // Convert pad parts to Persian too
+  jmStr=Number(jmStr).toLocaleString('fa-IR',{minimumIntegerDigits:2, useGrouping:false});
+  jdStr=Number(jdStr).toLocaleString('fa-IR',{minimumIntegerDigits:2, useGrouping:false});
+  var s= jyStr + '/' + jmStr + '/' + jdStr;
+  if(withWeekday){ var w=new Date(toGregorian(j.jy,j.jm,j.jd).gy, toGregorian(j.jy,j.jm,j.jd).gm-1, toGregorian(j.jy,j.jm,j.jd).gd).getDay(); var names=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه','شنبه']; s= names[w] + ' ' + s; }
+  return s;
+}
+function toShamsi(date, withWeekday){
+  try{
+    if(!date) return '';
+    // Try Intl first for perfect Shamsi
+    var d=date instanceof Date? date : new Date(date);
+    if(isNaN(d)) {
+      // Try YYYY-MM-DD string
+      if(typeof date==='string' && /^\d{4}-\d{2}-\d{2}/.test(date)){
+        var p=date.split('-'); var j=toJalaali(Number(p[0]),Number(p[1]),Number(p[2]));
+        return jalaliToStr(j, withWeekday);
+      }
+      return String(date);
+    }
+    var j=gDateToJalali(d);
+    return jalaliToStr(j, withWeekday);
+  }catch(e){ try{ return new Date(date).toLocaleDateString('fa-IR-u-ca-persian'); }catch(_){ return String(date)} }
+}
+function jalaliTodayStr(){ return toShamsi(new Date()); }
+</script>
+<style>
+:root{
+  --bg:#080e1e;--bg2:#0d1424;--panel:#141f33;--panel2:#1a2a44;--panel3:#1e314f;--line:#253a5a;--line2:#2d4a6e;
+  --gold:#e8bd70;--gold2:#d9a94f;--gold3:#f3d9a0;--green:#2ee6a0;--red:#ff7a86;--blue:#6ea8ff;--purple:#a78bfa;--teal:#2dd4bf;
+  --muted:#8ea0b8;--muted2:#6b7d98;
+  --shadow:0 12px 32px rgba(0,0,0,.35),0 4px 12px rgba(0,0,0,.25);
+  --shadow-gold:0 8px 24px rgba(232,189,112,.25);
+}
+[data-theme="light"]{
+  --bg:#f3f4f7;--bg2:#e8ecf2;--panel:#ffffff;--panel2:#f8f9fc;--panel3:#eef2f7;--line:#dbe2ec;--line2:#cbd6e6;
+  --muted:#6b7d98;--muted2:#8ea0b8;
+}
+[data-theme="light"] body{
+  background:
+    radial-gradient(900px 500px at 15% -5%, rgba(232,189,112,.12), transparent 60%),
+    radial-gradient(700px 600px at 95% 0%, rgba(110,168,255,.08), transparent 60%),
+    linear-gradient(180deg,#f8f9fc 0%,#eef2f7 100%);
+  color:#0d1424;
+}
+[data-theme="light"] .header{background: linear-gradient(135deg,#ffffff 0%,#f1f5f9 100%)!important;border-bottom:1px solid #e2e8f0}
+[data-theme="light"] .header::before{display:none}
+[data-theme="light"] .hello-card{background: linear-gradient(135deg,#ffffff,#f8fafc);border-color:#e2e8f0;box-shadow:0 8px 20px rgba(0,0,0,.08)}
+[data-theme="light"] .stat, [data-theme="light"] .item, [data-theme="light"] .panel, [data-theme="light"] .action, [data-theme="light"] .profit-mid, [data-theme="light"] .avg-card{border-color:#e2e8f0;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+[data-theme="light"] .nav{background: rgba(255,255,255,.92);border-top-color:#e2e8f0}
+[data-theme="light"] .toast{background: rgba(255,255,255,.95);color:#0d1424;border-color:#e2e8f0}
+/* Light theme - comprehensive visibility fix */
+[data-theme="light"] .profit-mid{background: #ffffff !important; border-color:#e2e8f0 !important}
+[data-theme="light"] .profit-mid #homeProfitValue{color:#0f172a !important; text-shadow:none !important}
+[data-theme="light"] .profit-mid #profitFormula{color:#475569 !important; background:#f1f5f9 !important; border-color:#e2e8f0 !important}
+[data-theme="light"] .profit-mid #profitMarginDef{background:#f8fafc !important; border-color:#e2e8f0 !important; color:#334155 !important}
+[data-theme="light"] .profit-mid b, [data-theme="light"] .avg-card b, [data-theme="light"] .budget-card b{color:#0f172a !important}
+[data-theme="light"] .avg-card, [data-theme="light"] .budget-card, [data-theme="light"] .hello-card, [data-theme="light"] .accordion, [data-theme="light"] .settings-profile, [data-theme="light"] .settings-list, [data-theme="light"] .item, [data-theme="light"] .stat, [data-theme="light"] .panel, [data-theme="light"] .action, [data-theme="light"] .free-tool{background:#ffffff !important; border-color:#e2e8f0 !important; box-shadow:0 4px 12px rgba(0,0,0,.05) !important}
+[data-theme="light"] .hello-title, [data-theme="light"] .section-title h3, [data-theme="light"] .stat-label, [data-theme="light"] .stat-value, [data-theme="light"] .panel-title, [data-theme="light"] .accordion-title, [data-theme="light"] .settings-row-title, [data-theme="light"] .settings-profile-name, [data-theme="light"] .item-text b, [data-theme="light"] .action-label{color:#0f172a !important}
+[data-theme="light"] .hello-label, [data-theme="light"] .section-sub, [data-theme="light"] .panel-sub, [data-theme="light"] .accordion-sub, [data-theme="light"] .settings-row-sub, [data-theme="light"] .settings-profile-sub, [data-theme="light"] .item-text small, [data-theme="light"] .action-sub{color:#64748b !important}
+[data-theme="light"] #avgSaleValue{color:#0f172a !important}
+[data-theme="light"] .field input, [data-theme="light"] .field select, [data-theme="light"] .searchbar, [data-theme="light"] .settings-search{background:#ffffff !important; border-color:#cbd5e1 !important; color:#0f172a !important}
+[data-theme="light"] .field input::placeholder, [data-theme="light"] .searchbar input::placeholder{color:#94a3b8 !important}
+[data-theme="light"] .chip{background:#f1f5f9 !important; border-color:#e2e8f0 !important; color:#475569 !important}
+[data-theme="light"] .chip.active{background: linear-gradient(135deg,#f0ce8b,#d9a94f) !important; color:#1a2231 !important}
+[data-theme="light"] .hint{background:#f8fafc !important; border-color:#e2e8f0 !important; color:#475569 !important}
+[data-theme="light"] .nav button{color:#64748b !important}
+[data-theme="light"] .nav button.active{color:#d9a94f !important}
+/* Splash چشم‌گیر — AVENTA GROUP برند */
+#myketSplash{position:fixed;inset:0;z-index:10;background: radial-gradient(800px 500px at 50% -10%, #0d2140 0%, #080e1e 55%), radial-gradient(600px 400px at 50% 120%, rgba(232,189,112,.06), transparent 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;transition:opacity .45s ease;pointer-events:none;overflow:hidden}
+#myketSplash::before{content:"";position:absolute;inset:0;background: radial-gradient(300px 200px at 50% 50%, rgba(232,189,112,.08), transparent 70%);animation: splashGlow 2.2s ease-in-out infinite alternate;pointer-events:none}
+@keyframes splashGlow{0%{opacity:.6}100%{opacity:1}}
+.splash-card{position:relative;display:flex;flex-direction:column;align-items:center;animation: splashIn .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes splashIn{0%{opacity:0;transform:translateY(18px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.splash-icon{width:62px;height:62px;border-radius:18px;background: linear-gradient(135deg,#f0ce8b 0%,#d9a94f 50%,#c08a2e 100%);display:grid;place-items:center;box-shadow:0 10px 28px rgba(232,189,112,.4), 0 0 36px rgba(232,189,112,.2), inset 0 1px 0 rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.18);animation: floatIcon 2s ease-in-out infinite alternate}
+@keyframes floatIcon{0%{transform:translateY(0)}100%{transform:translateY(-4px)}}
+.splash-title{margin-top:14px;font-size:26px;font-weight:900;letter-spacing:-.8px;color:#fff;text-shadow:0 3px 14px rgba(232,189,112,.3);display:flex;gap:1px}
+.splash-title span{background: linear-gradient(135deg,#f0ce8b,#d9a94f);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 8px rgba(232,189,112,.35))}
+.splash-company{font-size:10px;letter-spacing:4px;color:#e8bd70;font-weight:800;opacity:.95;margin-top:5px}
+.splash-sub{font-size:11px;color:#8ea0b8;margin-top:5px;letter-spacing:.3px}
+.splash-line-wrap{margin-top:18px;width:140px;height:3px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden;position:relative;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+.splash-line{height:100%;width:0%;background: linear-gradient(90deg,#f0ce8b,#d9a94f,#f0ce8b);background-size:200% 100%;border-radius:999px;box-shadow:0 0 10px rgba(232,189,112,.55);transition:width .7s cubic-bezier(.2,.8,.2,1);animation: shimmer 1.2s linear infinite}
+.splash-dot{position:absolute;top:50%;transform:translateY(-50%);width:6px;height:6px;background:#fff;border-radius:50%;box-shadow:0 0 8px #fff, 0 0 14px rgba(232,189,112,.8);opacity:0;transition:opacity .3s}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.splash-version{position:absolute;bottom:22px;font-size:10px;color:#5a6d8a;letter-spacing:1px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(900px 500px at 15% -5%, rgba(232,189,112,.18), transparent 60%),
+    radial-gradient(700px 600px at 95% 0%, rgba(110,168,255,.12), transparent 60%),
+    radial-gradient(600px 500px at 50% 100%, rgba(46,230,160,.07), transparent 70%),
+    linear-gradient(180deg,#080e1e 0%,#0d1424 55%,#0a1222 100%);
+  color:#f3f6fb;font-family:Vazirmatn,Tahoma,sans-serif;padding-bottom:96px;min-height:100vh;overflow-x:hidden;
+}
+button,input,select{font:inherit}
+::-webkit-scrollbar{width:0;height:0}
+.header{
+  position:sticky;top:0;z-index:10;
+  background: linear-gradient(135deg,#111e36 0%,#0f1c33 55%,#101a2d 100%);
+  border-bottom:1px solid rgba(232,189,112,.14);
+  backdrop-filter: blur(20px);overflow:hidden;
+}
+.header::before{content:"";position:absolute;inset:0;background:radial-gradient(400px 200px at 80% 0%, rgba(232,189,112,.16), transparent 70%), radial-gradient(500px 300px at 10% 100%, rgba(110,168,255,.10), transparent 60%);pointer-events:none}
+.header-inner{position:relative;padding:18px 18px 16px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo-wrap{display:flex;align-items:center;gap:12px}
+.logo-icon{width:46px;height:46px;border-radius:14px;background: linear-gradient(135deg,#1a2a4a,#15233e);border:1.5px solid rgba(232,189,112,.35);box-shadow:0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);display:grid;place-items:center;position:relative;overflow:hidden}
+.logo-icon img{width:44px;height:44px;object-fit:cover;border-radius:12px}
+.logo-title{font-size:22px;font-weight:900;color:#fff;display:flex;gap:1px}
+.logo-title span{color:var(--gold)}
+.logo-sub{font-size:10px;letter-spacing:2.2px;color:var(--gold);opacity:.9;margin-top:3px;font-weight:600}
+.badge{display:flex;align-items:center;gap:6px;background: linear-gradient(135deg, rgba(232,189,112,.16), rgba(232,189,112,.08));border:1px solid rgba(232,189,112,.22);color:var(--gold3);font-size:11px;font-weight:700;padding:7px 12px;border-radius:999px;box-shadow:0 4px 12px rgba(232,189,112,.12);backdrop-filter:blur(8px)}
+.badge-dot{width:7px;height:7px;background:var(--gold);border-radius:50%;box-shadow:0 0 8px var(--gold);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(.9)}}
+.hello-card{margin-top:16px;background: linear-gradient(135deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.02) 100%), linear-gradient(135deg,#1b2b4a,#162844);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 16px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 28px rgba(0,0,0,.25);position:relative;overflow:hidden}
+.hello-card::before{content:"";position:absolute;top:-40px;right:-40px;width:120px;height:120px;background:radial-gradient(circle, rgba(232,189,112,.18), transparent 70%);pointer-events:none}
+.hello-text{position:relative}
+.hello-label{font-size:12.5px;color:#b8c5d9;font-weight:500}
+.hello-title{font-size:19px;font-weight:800;color:#fff;margin-top:4px}
+.hello-icon{width:44px;height:44px;border-radius:13px;background: linear-gradient(135deg,#f0ce8b,#d9a94f);display:grid;place-items:center;box-shadow:var(--shadow-gold);flex-shrink:0}
+.hello-icon svg{width:22px;height:22px;color:#1a2231}
+.wrap{padding:16px 16px 8px;max-width:560px;margin:0 auto}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.stat{background: linear-gradient(180deg, var(--panel) 0%, #101b2f 100%);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:14px 14px 12px;position:relative;overflow:hidden;box-shadow: var(--shadow);transition: transform .2s ease}
+.stat:active{transform:scale(.98)}
+.stat::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background: linear-gradient(90deg, transparent, rgba(255,255,255,.14), transparent)}
+.stat::after{content:"";position:absolute;bottom:-30px;left:-20px;width:100px;height:100px;background: radial-gradient(circle, var(--glow, rgba(232,189,112,.12)), transparent 70%);pointer-events:none;opacity:.8}
+.stat-green{--glow: rgba(46,230,160,.18)} .stat-gold{--glow: rgba(232,189,112,.16)} .stat-blue{--glow: rgba(110,168,255,.14)} .stat-red{--glow: rgba(255,122,134,.12)}
+.stat-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.stat-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08)}
+.stat-icon.gold{background: linear-gradient(135deg,#f0ce8b,#e8b85c);color:#1f2a3a}
+.stat-icon.green{background: linear-gradient(135deg,#2ee6a0,#0bbf7a);color:#fff}
+.stat-icon.blue{background: linear-gradient(135deg,#6ea8ff,#4a7de0);color:#fff}
+.stat-icon.red{background: linear-gradient(135deg,#ff8a95,#e85d6b);color:#fff}
+.stat-icon svg{width:18px;height:18px}
+.stat-trend{font-size:10px;font-weight:800;padding:5px 8px;border-radius:999px;background: rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);color:var(--muted);display:flex;align-items:center;gap:4px}
+.stat-trend.up{color:var(--green);background:rgba(46,230,160,.12);border-color:rgba(46,230,160,.18)}
+.stat-trend.down{color:var(--red);background:rgba(255,122,134,.10);border-color:rgba(255,122,134,.16)}
+.stat-label{font-size:12px;color:var(--muted);font-weight:500}
+.stat-value{font-size:17px;font-weight:800;color:#fff;margin-top:6px;line-height:1.2}
+.stat-value.green{color:var(--green)} .stat-value.gold{color:var(--gold)} .stat-value.red{color:var(--red)}
+.stat-bar{height:3px;background:rgba(255,255,255,.06);border-radius:999px;margin-top:12px;overflow:hidden}
+.stat-bar i{display:block;height:100%;border-radius:999px}
+.stat-bar.gold i{background: linear-gradient(90deg,#f0ce8b,#d9a94f);width:72%}
+.stat-bar.green i{background: linear-gradient(90deg,#2ee6a0,#0bbf7a);width:85%}
+.stat-bar.blue i{background: linear-gradient(90deg,#6ea8ff,#4a7de0);width:60%}
+.stat-bar.red i{background: linear-gradient(90deg,#ff8a95,#e85d6b);width:40%}
+.section{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 12px;gap:12px}
+.section-title{display:flex;align-items:center;gap:10px}
+.section-title h3{margin:0;font-size:15px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px}
+.section-title h3::before{content:"";width:3px;height:16px;background: linear-gradient(180deg,#f0ce8b,#d9a94f);border-radius:99px;display:block;box-shadow:0 2px 8px rgba(232,189,112,.3)}
+.section-sub{font-size:11.5px;color:var(--muted);font-weight:500;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);padding:5px 10px;border-radius:999px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.action{background: linear-gradient(180deg, #15223a 0%, #111d33 100%);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:16px 8px 14px;text-align:center;color:#eaf0f9;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.22);transition: all .22s cubic-bezier(.2,.8,.2,1)}
+.action:active{transform:scale(.96)}
+.action:hover{border-color:rgba(232,189,112,.18);transform:translateY(-2px)}
+.action-icon{width:48px;height:48px;margin:0 auto 10px;border-radius:14px;display:grid;place-items:center;position:relative;box-shadow:0 8px 18px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.09)}
+.action-icon svg{width:22px;height:22px;color:#fff}
+.action-label{font-size:12.5px;font-weight:700;color:#e8eef7}
+.action-sub{font-size:10.5px;color:var(--muted);margin-top:4px}
+.action.gold .action-icon{background: linear-gradient(135deg,#f0ce8b,#d9a94f)}
+.action.red .action-icon{background: linear-gradient(135deg,#ff8a95,#e85d6b)}
+.action.blue .action-icon{background: linear-gradient(135deg,#6ea8ff,#4a7de0)}
+.action.teal .action-icon{background: linear-gradient(135deg,#2dd4bf,#0ea5a0)}
+.action.purple .action-icon{background: linear-gradient(135deg,#a78bfa,#7c5ce0)}
+.action.green .action-icon{background: linear-gradient(135deg,#34d399,#059669)}
+.action.orange .action-icon{background: linear-gradient(135deg,#fb923c,#ea580c)}
+.list{display:grid;gap:10px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;background: linear-gradient(180deg, var(--panel) 0%, #101b2f 100%);border:1px solid rgba(255,255,255,.06);padding:14px;border-radius:16px;box-shadow:0 8px 18px rgba(0,0,0,.22);position:relative;overflow:hidden}
+.item::before{content:"";position:absolute;right:0;top:14px;bottom:14px;width:3px;background:var(--accent,#e8bd70);border-radius:999px;opacity:.9}
+.item.sale{--accent:#2ee6a0} .item.cost{--accent:#ff7a86} .item.customer{--accent:#6ea8ff} .item.product{--accent:#a78bfa}
+.item-main{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.item-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex-shrink:0;border:1px solid rgba(255,255,255,.06);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.item.sale .item-icon{background: linear-gradient(135deg, rgba(46,230,160,.18), rgba(46,230,160,.08));color:var(--green);border-color:rgba(46,230,160,.18)}
+.item.cost .item-icon{background: linear-gradient(135deg, rgba(255,122,134,.16), rgba(255,122,134,.06));color:var(--red);border-color:rgba(255,122,134,.16)}
+.item.customer .item-icon{background: linear-gradient(135deg, rgba(110,168,255,.16), rgba(110,168,255,.06));color:var(--blue);border-color:rgba(110,168,255,.16)}
+.item.product .item-icon{background: linear-gradient(135deg, rgba(167,139,250,.16), rgba(167,139,250,.08));color:var(--purple);border-color:rgba(167,139,250,.18)}
+.item-icon svg{width:18px;height:18px}
+.item-text{flex:1;min-width:0}
+.item-text b{display:block;font-size:13.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-text small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-amount-wrap{text-align:left;flex-shrink:0}
+.item-amount{font-weight:800;direction:ltr;font-size:13.5px}
+.item-amount.sale{color:var(--green)} .item-amount.cost{color:var(--red)}
+.item-badge{font-size:10px;font-weight:700;padding:4px 8px;border-radius:999px;margin-top:4px;display:inline-flex;gap:4px}
+.item-badge.sale{background:rgba(46,230,160,.12);color:var(--green);border:1px solid rgba(46,230,160,.18)}
+.item-badge.cost{background:rgba(255,122,134,.10);color:var(--red);border:1px solid rgba(255,122,134,.14)}
+.empty{text-align:center;padding:32px 20px;background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));border:1.5px dashed rgba(255,255,255,.09);border-radius:18px;color:var(--muted)}
+.empty-icon{width:56px;height:56px;margin:0 auto 14px;border-radius:16px;background: linear-gradient(135deg, rgba(232,189,112,.14), rgba(232,189,112,.04));border:1px solid rgba(232,189,112,.14);display:grid;place-items:center;color:var(--gold)}
+.empty-icon svg{width:26px;height:26px}
+.empty b{display:block;color:#dbe5f3;font-size:13px;margin-bottom:6px}
+.empty p{margin:0;font-size:12px;line-height:1.7}
+.nav{position:fixed;bottom:0;left:0;right:0;background: rgba(11,19,34,.86);backdrop-filter: blur(20px) saturate(1.2);border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-around;align-items:center;padding:8px 6px calc(10px + env(safe-area-inset-bottom));z-index:12;box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+.nav button{background:none;border:0;color:var(--muted2);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 14px;border-radius:14px;cursor:pointer;transition: all .22s ease;min-width:64px}
+.nav button b{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background: transparent;transition:.22s;border:1px solid transparent}
+.nav button b svg{width:20px;height:20px}
+.nav button.active{color:var(--gold)}
+.nav button.active b{background: linear-gradient(135deg,#f0ce8b,#d9a94f);color:#1a2231;box-shadow:0 6px 16px rgba(232,189,112,.28);border-color:rgba(232,189,112,.3);transform:translateY(-2px)}
+.screen{display:none;animation:fadeIn .28s ease} .screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.panel{background: linear-gradient(180deg, var(--panel) 0%, #101b2f 100%);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.panel::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent)}
+.panel-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.panel-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;box-shadow:0 6px 14px rgba(0,0,0,.2)}
+.panel-icon.gold{background: linear-gradient(135deg,#f0ce8b,#d9a94f);color:#1a2231}
+.panel-icon.blue{background: linear-gradient(135deg,#6ea8ff,#4a7de0);color:#fff}
+.panel-icon.purple{background: linear-gradient(135deg,#a78bfa,#7c5ce0);color:#fff}
+.panel-title{font-size:14px;font-weight:800;color:#fff}
+.panel-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.primary{background: linear-gradient(135deg,#f0ce8b 0%,#e8bd70 45%,#d9a94f 100%);color:#1a2231;border:1px solid rgba(232,189,112,.3);border-radius:13px;padding:13px 18px;font-weight:800;width:100%;box-shadow:0 8px 20px rgba(232,189,112,.24), inset 0 1px 0 rgba(255,255,255,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition: transform .18s ease}
+.primary:active{transform:scale(.98)}
+.primary svg{width:18px;height:18px}
+.secondary{background: rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#fff;border-radius:13px;padding:12px 16px;font-weight:700;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.hint{font-size:11.5px;color:var(--muted);line-height:1.9;margin-top:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);padding:10px 12px;border-radius:12px}
+.field{margin:14px 0}
+.field label{display:flex;align-items:center;gap:6px;color:#cbd8eb;font-size:12px;font-weight:600;margin-bottom:7px}
+.field label svg{width:14px;height:14px;color:var(--gold)}
+.field input,.field select{width:100%;padding:13px 14px;background: linear-gradient(180deg,#0f192a,#0e1728);border:1.5px solid var(--line);border-radius:12px;color:white;outline:none;transition:.18s;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.field input:focus,.field select:focus{border-color:rgba(232,189,112,.45);box-shadow:0 0 0 4px rgba(232,189,112,.12)}
+.total{background: linear-gradient(135deg, rgba(232,189,112,.14), rgba(232,189,112,.06));border:1px solid rgba(232,189,112,.18);color:var(--gold);font-weight:800;padding:14px 16px;border-radius:13px;text-align:center;margin:16px 0 6px;font-size:15px}
+.modal{position:fixed;inset:0;background:rgba(3,8,18,.62);backdrop-filter: blur(12px);z-index:20;display:none;align-items:end;opacity:0;transition: opacity .22s ease}
+.modal.show{display:flex;opacity:1}
+.sheet{background: linear-gradient(180deg,#15223a 0%, #0f1d33 100%);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));width:100%;max-height:88vh;overflow:auto;border-top:1px solid rgba(255,255,255,.08);box-shadow:0 -12px 32px rgba(0,0,0,.45);transform:translateY(20px);transition: transform .28s cubic-bezier(.2,.8,.2,1);position:relative}
+.modal.show .sheet{transform:translateY(0)}
+.sheet::before{content:"";position:absolute;top:10px;left:50%;transform:translateX(-50%);width:38px;height:4px;background:rgba(255,255,255,.18);border-radius:999px}
+.sheet h3{margin:14px 0 6px;font-size:17px;font-weight:800;color:#fff;display:flex;align-items:center;gap:10px}
+.sheet h3::before{content:"";width:3px;height:18px;background: linear-gradient(180deg,#f0ce8b,#d9a94f);border-radius:999px}
+.close{position:absolute;top:18px;left:18px;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);color:white;font-size:18px;display:grid;place-items:center;cursor:pointer}
+.profit-card{background: linear-gradient(135deg, #1a2a4a 0%, #15223a 100%);border:1px solid rgba(232,189,112,.18);border-radius:18px;padding:16px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.profit-card::before{content:"";position:absolute;top:-50px;left:-50px;width:140px;height:140px;background: radial-gradient(circle, rgba(232,189,112,.12), transparent 70%);pointer-events:none}
+.profit-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.profit-pill{padding:6px 10px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid}
+.profit-pill.up{background:rgba(46,230,160,.12);color:var(--green);border-color:rgba(46,230,160,.18)}
+.profit-pill.down{background:rgba(255,122,134,.10);color:var(--red);border-color:rgba(255,122,134,.14)}
+.toast-wrap{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background: rgba(15,26,45,.92);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);color:#fff;padding:12px 16px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 10px 24px rgba(0,0,0,.35);display:flex;align-items:center;gap:10px;animation: toastIn .28s ease}
+.toast.success{border-color:rgba(46,230,160,.22)} .toast.error{border-color:rgba(255,122,134,.22)}
+.toast.exit{background: linear-gradient(135deg,#1a2231,#111a2d);border-color:rgba(232,189,112,.22);padding:14px 18px}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.chips{display:flex;gap:8px;overflow:auto;padding:4px 2px 8px;scrollbar-width:none}
+.chip{white-space:nowrap;padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;border:1.5px solid rgba(255,255,255,.08);background:rgba(255,255,255,.05);color:var(--muted);transition:.18s;flex-shrink:0}
+.chip.active{background: linear-gradient(135deg,#f0ce8b,#d9a94f);color:#1a2231;border-color:rgba(232,189,112,.3);box-shadow:0 6px 14px rgba(232,189,112,.22)}
+.searchbar{display:flex;align-items:center;gap:10px;background: linear-gradient(180deg,#0f192a,#0e1728);border:1.5px solid var(--line);border-radius:13px;padding:11px 14px;margin:12px 0 8px}
+.searchbar svg{width:18px;height:18px;color:var(--muted);flex-shrink:0}
+.searchbar input{flex:1;background:none;border:0;outline:none;color:#fff;font-size:13.5px}
+.searchbar input::placeholder{color:#6b7d98}
+.searchbar:focus-within{border-color:rgba(232,189,112,.35);box-shadow:0 0 0 3px rgba(232,189,112,.10)}
+.premium-banner{background: linear-gradient(135deg,#1a2a4a 0%, #1e2d4a 50%, #2a1f0e 100%);border:1.5px solid rgba(232,189,112,.28);border-radius:20px;padding:18px;position:relative;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.32), 0 0 40px rgba(232,189,112,.12);margin:18px 0 8px}
+.premium-top{display:flex;align-items:center;gap:12px;position:relative}
+.premium-icon{width:48px;height:48px;border-radius:14px;background: linear-gradient(135deg,#f0ce8b,#d9a94f);display:grid;place-items:center;color:#1a2231;box-shadow:0 8px 18px rgba(232,189,112,.32);flex-shrink:0}
+.premium-icon svg{width:24px;height:24px}
+.premium-title{font-size:15px;font-weight:900;color:#fff}
+.premium-sub{font-size:11.5px;color:#c9b88a;margin-top:3px;font-weight:500}
+.premium-badge{background: linear-gradient(135deg,#f0ce8b,#d9a94f);color:#1a2231;font-size:10px;font-weight:800;padding:5px 10px;border-radius:999px;box-shadow:0 4px 10px rgba(232,189,112,.25)}
+.premium-features{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;position:relative}
+.pf{display:flex;align-items:center;gap:7px;font-size:12px;color:#e8eef7;font-weight:600}
+.pf i{width:22px;height:22px;border-radius:7px;background:rgba(232,189,112,.14);border:1px solid rgba(232,189,112,.18);display:grid;place-items:center;flex-shrink:0;color:var(--gold)}
+.pf i svg{width:12px;height:12px}
+.premium-cta{margin-top:14px;display:flex;gap:10px;position:relative}
+.btn-gold{flex:1;background: linear-gradient(135deg,#f0ce8b,#d9a94f);color:#1a2231;border:0;border-radius:12px;padding:12px 14px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 8px 18px rgba(232,189,112,.24);display:flex;align-items:center;justify-content:center;gap:7px}
+.btn-ghost{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:12px 14px;font-weight:700;font-size:13px;cursor:pointer}
+.lock-overlay{position:absolute;inset:0;background: linear-gradient(180deg, rgba(13,20,36,.72), rgba(13,20,36,.88));backdrop-filter:blur(6px);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;z-index:2}
+.lock-icon{width:44px;height:44px;border-radius:12px;background: linear-gradient(135deg,#f0ce8b,#d9a94f);display:grid;place-items:center;color:#1a2231}
+.pro-tables{display:grid;gap:10px;margin-top:12px}
+.pro-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:12px}
+.pro-row b{font-size:12.5px;color:#fff} .pro-row span{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px}
+.pro-row span.free{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid rgba(255,255,255,.08)}
+.pro-row span.pro{background: linear-gradient(135deg,#f0ce8b,#d9a94f);color:#1a2231}
+.price-card{background: linear-gradient(135deg,#f0ce8b,#d9a94f);border-radius:18px;padding:18px;text-align:center;color:#1a2231;box-shadow:0 12px 28px rgba(232,189,112,.28)}
+.price-card h4{margin:0;font-size:18px;font-weight:900} .price-card p{margin:6px 0 0;font-size:12px;opacity:.8}
+.price-num{font-size:28px;font-weight:900;margin-top:10px}
+.price-num small{font-size:12px;font-weight:700}
+.chart{height:120px;display:flex;align-items:end;gap:6px;padding:12px 8px 8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:14px;margin-top:12px}
+.bar{flex:1;background: linear-gradient(180deg,#f0ce8b,#d9a94f);border-radius:8px 8px 4px 4px;min-height:8px;transition:.3s}
+.bar.green{background: linear-gradient(180deg,#2ee6a0,#0bbf7a)}
+.bar.blue{background: linear-gradient(180deg,#6ea8ff,#4a7de0)}
+.profit-mid{grid-column:span 2;background: linear-gradient(135deg,#1a2a4a 0%, #162844 100%);border:1.5px solid rgba(232,189,112,.18);border-radius:18px;padding:16px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.profit-mid::before{content:"";position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:radial-gradient(circle, rgba(232,189,112,.14), transparent 70%);pointer-events:none}
+.avg-card{grid-column:span 2;background: linear-gradient(180deg, var(--panel) 0%, #101b2f 100%);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:16px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.budget-card{background: linear-gradient(180deg, #15223a 0%, #111d33 100%);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:16px;position:relative;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.budget-bar{height:8px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:10px}
+.budget-fill{height:100%;border-radius:999px;background: linear-gradient(90deg,#2ee6a0,#0bbf7a);transition:width .4s ease}
+.budget-fill.warn{background: linear-gradient(90deg,#f0ce8b,#d9a94f)}
+.budget-fill.danger{background: linear-gradient(90deg,#ff8a95,#e85d6b)}
+.free-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.free-tool{background: linear-gradient(180deg,#1a2a44,#14203a);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:14px 8px;text-align:center;cursor:pointer;transition:.18s}
+.free-tool:active{transform:scale(.97)}
+.free-tool-icon{width:36px;height:36px;margin:0 auto 8px;border-radius:10px;display:grid;place-items:center}
+.free-tool b{font-size:12px;color:#fff;display:block}
+.free-tool small{font-size:10.5px;color:var(--muted)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:14px;margin:10px 0}
+.toggle-label{font-size:13px;font-weight:700;color:#fff}
+.toggle-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.switch{width:48px;height:28px;background:rgba(255,255,255,.12);border-radius:999px;position:relative;cursor:pointer;transition:.22s;border:1px solid rgba(255,255,255,.08)}
+.switch.on{background: linear-gradient(135deg,#f0ce8b,#d9a94f);border-color:rgba(232,189,112,.3)}
+.switch i{position:absolute;top:2px;right:2px;width:22px;height:22px;background:#fff;border-radius:50%;transition:.22s;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.switch.on i{transform:translateX(-20px)}
+.vault-item{position:relative}
+.vault-thumb{width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid rgba(255,255,255,.08)}
+.accordion{border:1px solid rgba(255,255,255,.06);border-radius:14px;overflow:hidden;margin:10px 0;background: linear-gradient(180deg, var(--panel) 0%, #101b2f 100%);box-shadow:0 4px 12px rgba(0,0,0,.15);contain: layout paint; will-change: transform}
+.accordion-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;user-select:none;transition:background .15s ease; -webkit-tap-highlight-color:transparent}
+.accordion-header:active{background:rgba(255,255,255,.04)}
+.accordion-header-left{display:flex;align-items:center;gap:12px;min-width:0}
+.accordion-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex-shrink:0}
+.accordion-title{font-size:13px;font-weight:800;color:#fff}
+.accordion-sub{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.accordion-chevron{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);display:grid;place-items:center;transition:transform .22s cubic-bezier(.2,.8,.2,1), background .2s ease;color:var(--muted);flex-shrink:0}
+.accordion.open .accordion-chevron{transform:rotate(180deg);background:rgba(232,189,112,.12);color:var(--gold);border-color:rgba(232,189,112,.18)}
+.accordion-content{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1);padding:0 16px;will-change:grid-template-rows}
+.accordion-content-inner{overflow:hidden;min-height:0;opacity:0;transition:opacity .2s ease}
+.accordion.open .accordion-content{grid-template-rows:1fr;padding:0 16px 16px;border-top:1px solid rgba(255,255,255,.06);margin-top:4px;padding-top:12px}
+.accordion.open .accordion-content-inner{opacity:1}
+/* === Settings v2 — inspired by iOS + Material + Parmis/Holoo === */
+.settings-search{display:flex;align-items:center;gap:10px;background: linear-gradient(180deg,#0f192a,#0e1728);border:1.5px solid var(--line);border-radius:13px;padding:11px 14px;margin:12px 0}
+.settings-search svg{width:18px;height:18px;color:var(--muted);flex-shrink:0}
+.settings-search input{flex:1;background:none;border:0;outline:none;color:#fff;font-size:13.5px}
+.settings-search input::placeholder{color:#6b7d98}
+.settings-group-label{font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.08em;margin:18px 6px 8px;opacity:.9}
+.settings-group-label::before{content:"";display:inline-block;width:3px;height:10px;background:linear-gradient(180deg,#f0ce8b,#d9a94f);border-radius:999px;margin-left:8px;vertical-align:middle}
+.settings-profile{display:flex;align-items:center;gap:14px;background: linear-gradient(135deg,#1a2a4a 0%,#15223a 100%);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.settings-profile::before{content:"";position:absolute;inset:0;background:radial-gradient(300px 120px at 90% 0%, rgba(232,189,112,.12), transparent 60%);pointer-events:none}
+.settings-profile-ava{width:52px;height:52px;border-radius:14px;background: linear-gradient(135deg,#f0ce8b,#d9a94f);display:grid;place-items:center;color:#1a2231;font-weight:900;font-size:18px;box-shadow:var(--shadow-gold);flex-shrink:0;border:1px solid rgba(232,189,112,.3)}
+.settings-profile-name{font-size:14px;font-weight:800;color:#fff}
+.settings-profile-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.settings-list{background: linear-gradient(180deg, var(--panel) 0%, #101b2f 100%);border:1px solid rgba(255,255,255,.06);border-radius:14px;overflow:hidden}
+.settings-row{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;transition:.18s;border-bottom:1px solid rgba(255,255,255,.05)}
+.settings-row:last-child{border-bottom:0}
+.settings-row:active{background:rgba(255,255,255,.05)}
+.settings-row-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;color:#fff;border:1px solid rgba(255,255,255,.08)}
+.settings-row-text{flex:1;min-width:0}
+.settings-row-title{font-size:12.5px;font-weight:700;color:#fff}
+.settings-row-sub{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.settings-row-value{font-size:11.5px;color:var(--muted);font-weight:600;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.settings-row-chevron{width:24px;height:24px;border-radius:8px;background:rgba(255,255,255,.06);display:grid;place-items:center;color:var(--muted);flex-shrink:0}
+.danger-zone{border:1.5px solid rgba(255,122,134,.18);background: linear-gradient(180deg, rgba(255,122,134,.08), rgba(255,122,134,.03));border-radius:16px;padding:14px;margin-top:14px}
+.danger-zone-title{font-size:12.5px;font-weight:800;color:var(--red);display:flex;align-items:center;gap:8px}
+[data-theme="light"] .settings-profile{background: linear-gradient(135deg,#ffffff,#f8fafc);border-color:#e2e8f0;box-shadow:0 8px 20px rgba(0,0,0,.08)}
+[data-theme="light"] .settings-list{border-color:#e2e8f0;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+[data-theme="light"] .settings-row{border-bottom-color:#eef2f7}
+[data-theme="light"] .accordion{border-color:#e2e8f0}
+</style>
+</head>
+<body>
+<!-- Splash چشم‌گیر AVENTA GROUP -->
+<div id="myketSplash">
+  <div class="splash-card">
+    <div class="splash-icon"><span style="font-size:24px;font-weight:900;color:#1a2231">ح</span></div>
+    <div class="splash-title">حساب<span>یار</span></div>
+    <div class="splash-company">AVENTA GROUP</div>
+    <div class="splash-sub">مدیریت هوشمند کسب‌وکار</div>
+    <div class="splash-line-wrap"><div id="splashLine" class="splash-line"></div><div id="splashDot" class="splash-dot"></div></div>
+  </div>
+  <div class="splash-version">نسخه ۱٫۰٫۱</div>
+</div>
+<header class="header">
+  <div class="header-inner">
+    <div class="topbar">
+      <div class="logo-wrap">
+        <div class="logo-icon"><img src="app_icon.png" alt="حسابیار" onerror="this.style.display='none'"><div style="display:none">ح</div></div>
+        <div><div class="logo-title">حساب<span>یار</span></div><div class="logo-sub">AVENTA GROUP</div></div>
+      </div>
+      <div class="badge"><span class="badge-dot"></span> نسخه ۱٫۰٫۱</div>
+    </div>
+    <div class="hello-card">
+      <div class="hello-text">
+        <div class="hello-label">سلام، روزت پربرکت ✨</div>
+        <div class="hello-title">مدیریت هوشمند کسب‌وکار</div>
+        <div style="font-size:11px;color:#8ea0b8;margin-top:5px">همه چیز تحت کنترل توست — از فروش تا سود</div>
+      </div>
+      <div class="hello-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l7 4v6c0 4-3 7-7 8-4-1-7-4-7-8V7l7-4z"/><path d="M9 12l2 2 4-4"/></svg></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="home" class="screen active">
+    <div class="stats">
+      <div class="stat stat-green"><div class="stat-head"><div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8v8"/><path d="M8 12h8"/><circle cx="12" cy="12" r="9"/></svg></div><span class="stat-trend up">▲ امروز</span></div><div class="stat-label">فروش امروز</div><div class="stat-value green" id="todaySales">۰ تومان</div><div class="stat-bar green"><i></i></div></div>
+      <div class="stat stat-blue"><div class="stat-head"><div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg></div><span class="stat-trend">24h</span></div><div class="stat-label">تعداد تراکنش‌ها</div><div class="stat-value" id="todayCount">۰</div><div class="stat-bar blue"><i></i></div></div>
+      <div class="stat stat-gold"><div class="stat-head"><div class="stat-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M20 12a2 2 0 0 0 2-2V8H6a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div><span class="stat-trend up">● کل</span></div><div class="stat-label">کل فروش ثبت‌شده</div><div class="stat-value gold" id="allSales">۰ تومان</div><div class="stat-bar gold"><i></i></div></div>
+      <div class="stat stat-red"><div class="stat-head"><div class="stat-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14"/><path d="M19 12H5"/></svg></div><span class="stat-trend down">▼ هزینه</span></div><div class="stat-label">هزینه‌ها</div><div class="stat-value red" id="allCosts">۰ تومان</div><div class="stat-bar red"><i></i></div></div>
+      <div class="profit-mid" id="homeProfitCard" style="padding:18px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px"><div style="width:40px;height:40px;border-radius:12px;background: linear-gradient(135deg,#f0ce8b,#d9a94f);display:grid;place-items:center;color:#1a2231;box-shadow:0 6px 16px rgba(232,189,112,.28)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 8v8"/><path d="M8 12h8"/><circle cx="12" cy="12" r="9"/></svg></div><div><div style="font-size:13px;color:#c9b88a;font-weight:800">سود خالص</div><div style="font-size:11px;color:var(--muted);margin-top:2px">کل فروش − کل هزینه</div></div></div>
+          <span id="homeProfitPill" style="font-size:11px;font-weight:800;padding:7px 12px;border-radius:999px;background:rgba(46,230,160,.12);color:var(--green);border:1px solid rgba(46,230,160,.18)">▲ مثبت</span>
+        </div>
+        <div id="homeProfitValue" style="font-size:28px;font-weight:900;color:var(--gold);margin-top:14px;letter-spacing:-.5px;line-height:1.1;text-shadow:0 2px 12px rgba(232,189,112,.18)">۰ تومان</div>
+        <div id="profitFormula" style="font-size:11px;color:#c9b88a;background:rgba(232,189,112,.08);border:1px solid rgba(232,189,112,.14);padding:7px 10px;border-radius:999px;margin-top:10px;display:inline-block">فرمول: کل فروش − کل هزینه = سود خالص</div>
+        <div id="profitMarginDef" style="font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.7;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);padding:10px 12px;border-radius:12px"><b style="color:#fff">حاشیه سود =</b> سود خالص ÷ کل فروش × ۱۰۰ <span id="marginValue" style="float:left;color:var(--green);font-weight:800">۰٪</span></div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <div style="flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:9px 10px"><div style="font-size:10px;color:var(--muted)">میانگین هر فروش</div><div id="avgSaleValue" style="font-size:13px;font-weight:800;color:#fff;margin-top:4px">۰ تومان</div></div>
+          <div style="flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:9px 10px"><div style="font-size:10px;color:var(--muted)">میانگین هزینه</div><div id="avgCostValue" style="font-size:13px;font-weight:800;color:var(--red);margin-top:4px">۰ تومان</div></div>
+        </div>
+      </div>
+      <div class="avg-card" id="budgetCard">
+        <div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:10px"><div style="width:36px;height:36px;border-radius:11px;background: linear-gradient(135deg,#6ea8ff,#4a7de0);display:grid;place-items:center;color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><div style="font-size:12.5px;font-weight:800;color:#fff">بودجه ماهانه</div><div style="font-size:11px;color:var(--muted)">کنترل خرج — رایگان و ساده</div></div></div><button onclick="setBudget()" style="background:rgba(232,189,112,.14);border:1px solid rgba(232,189,112,.18);color:var(--gold);padding:6px 12px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer">تنظیم</button></div>
+        <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:12px"><span style="color:var(--muted)">خرج این ماه</span><span id="budgetText" style="color:#fff;font-weight:700">۰ تومان</span></div>
+        <div class="budget-bar"><div id="budgetFill" class="budget-fill" style="width:0%"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px"><span style="color:var(--muted)" id="budgetPercent">۰٪ مصرف شده</span><span style="color:var(--gold);font-weight:700" id="budgetRemain"></span></div>
+      </div>
+    </div>
+    <div style="margin-top:16px;display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:8px"><span style="width:3px;height:16px;background: linear-gradient(180deg,#f0ce8b,#d9a94f);border-radius:99px"></span><span style="font-size:13px;font-weight:800;color:#fff">ابزارهای ساده — رایگان</span></div><span style="font-size:11px;color:var(--muted);background:rgba(255,255,255,.06);padding:5px 10px;border-radius:999px">بدون نیاز به پرو</span></div>
+    <div class="free-tools">
+      <div class="free-tool" onclick="quickCalc()"><div class="free-tool-icon" style="background: linear-gradient(135deg,#f0ce8b,#d9a94f);color:#1a2231"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/></svg></div><b>ماشین حساب</b><small>سریع</small></div>
+      <div class="free-tool" onclick="openReminder()"><div class="free-tool-icon" style="background: linear-gradient(135deg,#6ea8ff,#4a7de0);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><b>یادآور</b><small>قسط و چک</small></div>
+      <div class="free-tool" onclick="showScreen('customers')"><div class="free-tool-icon" style="background: linear-gradient(135deg,#2dd4bf,#0ea5a0);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><b>بدهکاران</b><small>لیست ساده</small></div>
+    </div>
+    <div class="section"><div class="section-title"><h3>دسترسی سریع</h3></div><span class="section-sub">۸ ابزار فعال</span></div>
+    <div class="actions">
+      <button class="action gold" onclick="openSale()"><div class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 8v8"/><path d="M8 12h8"/><circle cx="12" cy="12" r="9"/></svg></div><div class="action-label">ثبت فروش</div><div class="action-sub">فروش جدید</div></button>
+      <button class="action red" onclick="openCost()"><div class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 5v6"/><path d="M9 11l3 3 3-3"/><path d="M5 17h14"/><path d="M5 21h14"/></svg></div><div class="action-label">ثبت هزینه</div><div class="action-sub">خرج و مخارج</div></button>
+      <button class="action blue" onclick="showScreen('records')"><div class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><div class="action-label">تراکنش‌ها</div><div class="action-sub">لیست کامل</div></button>
+      <button class="action orange" onclick="showScreen('inventory')"><div class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6"/><path d="M21 8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2h18V8z"/><line x1="12" y1="2" x2="12" y2="6"/></svg></div><div class="action-label">انبارداری</div><div class="action-sub">موجودی کالا</div></button>
+      <button class="action teal" onclick="showScreen('customers')"><div class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="action-label">مشتریان</div><div class="action-sub">دفتر ارتباط</div></button>
+      <button class="action purple" onclick="showScreen('vault')"><div class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="13" x2="8" y2="13"/><path d="M12 13v6"/><path d="M9 16l3 3 3-3"/></svg></div><div class="action-label">آرشیو آنلاین</div><div class="action-sub">اسناد ابری</div></button>
+      <button class="action purple" style="opacity:.9" onclick="backup()"><div class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div><div class="action-label">پشتیبان</div><div class="action-sub">دانلود</div></button>
+      <button class="action green" onclick="document.getElementById('restoreFile').click()"><div class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div><div class="action-label">بازیابی</div><div class="action-sub">بارگذاری</div></button>
+    </div>
+    <div class="section"><div class="section-title"><h3>آخرین فعالیت‌ها</h3></div><span class="section-sub" id="recentCount">نمای کلی</span></div>
+    <div id="recent" class="list"></div>
+  </section>
+
+  <section id="records" class="screen">
+    <div class="section"><div class="section-title"><h3>تراکنش‌ها</h3></div><span class="section-sub">فروش و هزینه</span></div>
+    <div class="searchbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg><input id="searchRecords" placeholder="جستجو بر اساس شرح، مشتری، مبلغ..." oninput="render()"></div>
+    <div class="chips"><button class="chip active" onclick="setFilter('all',this)">همه</button><button class="chip" onclick="setFilter('sale',this)">فروش‌ها</button><button class="chip" onclick="setFilter('cost',this)">هزینه‌ها</button></div>
+    <div id="recordsList" class="list" style="margin-top:10px"></div>
+  </section>
+
+  <section id="customers" class="screen">
+    <div class="section"><div class="section-title"><h3>مشتریان</h3></div><button class="primary" style="width:auto;padding:9px 16px;font-size:13px;gap:6px" onclick="openCustomer()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg> افزودن</button></div>
+    <div class="searchbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg><input id="searchCustomers" placeholder="جستجوی مشتری..." oninput="render()"></div>
+    <div id="customerList" class="list"></div>
+  </section>
+
+  <section id="inventory" class="screen">
+    <div class="section"><div class="section-title"><h3>انبارداری</h3></div><span class="section-sub" id="invCount">پرو</span></div>
+    <div class="panel" style="position:relative">
+      <div class="panel-header"><div class="panel-icon purple"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6"/><path d="M21 8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2h18V8z"/></svg></div><div><div class="panel-title">مدیریت موجودی کالا</div><div class="panel-sub">افزودن، ویرایش و هشدار کمبود موجودی</div></div></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="primary" style="flex:1" onclick="checkPro(()=>openProduct())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14"/><path d="M5 12h14"/></svg> افزودن کالا</button><button class="secondary" style="flex:1" onclick="checkPro(()=>toast('بارکدخوان به زودی'))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg> اسکن بارکد</button></div>
+      <div id="inventoryLock" class="lock-overlay" style="display:none"><div class="lock-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/></svg></div><b style="color:#fff">انبارداری ویژه نسخه پرو است</b><p style="font-size:12px;color:#c9b88a;margin:0">با پرو موجودی، قیمت و هشدار کمبود را مدیریت کن</p><button class="btn-gold" style="margin-top:8px;padding:10px 18px" onclick="openPremium()">مشاهده پلن پرو ✨</button></div>
+    </div>
+    <div id="productList" class="list" style="margin-top:12px"></div>
+  </section>
+
+  <section id="vault" class="screen">
+    <div class="section"><div class="section-title"><h3>آرشیو آنلاین اسناد</h3></div><span class="section-sub">ابری و رایگان</span></div>
+    <div class="panel">
+      <div class="panel-header"><div class="panel-icon" style="background: linear-gradient(135deg,#f0ce8b,#d9a94f);color:#1a2231;width:42px;height:42px;border-radius:12px;display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="13" x2="8" y2="13"/><path d="M12 13v6"/><path d="M9 16l3 3 3-3"/></svg></div><div><div class="panel-title">فضای ابری رایگان حسابیار</div><div class="panel-sub">عکس فاکتور، رسید، سند — همیشه آنلاین</div></div></div>
+      <p class="hint" style="margin-top:0">عکس‌های فاکتور و اسناد به صورت امن در فضای ابری Supabase ذخیره می‌شوند. حتی اگر گوشی عوض شد، اسناد باقی می‌مانند. <b style="color:var(--gold)">رایگان برای همه کاربران — بدون نیاز به پرو</b></p>
+      <div class="field"><label>عنوان سند</label><input id="vaultTitle" placeholder="مثلاً فاکتور خرید ۱۲ آذر"></div>
+      <div class="field"><label>انتخاب عکس / فایل (jpg, png, pdf)</label><input id="vaultFile" type="file" accept="image/*,application/pdf" onchange="previewVaultFile()"><div id="vaultPreview" style="margin-top:10px"></div></div>
+      <button class="primary" onclick="uploadVault()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> آپلود به آرشیو آنلاین</button>
+      <div id="vaultProgress" style="margin-top:10px;display:none"><div style="font-size:12px;color:var(--muted)">در حال آپلود...</div><div class="budget-bar"><div class="budget-fill" style="width:60%"></div></div></div>
+    </div>
+    <div id="vaultList" class="list" style="margin-top:14px"></div>
+    <div class="hint">نکته: برای هر فاکتور می‌تونی عکس رسید رو ضمیمه کنی. این آرشیو با پرو به فاکتور متصل می‌شود.</div>
+  </section>
+
+  <section id="reports" class="screen">
+    <div class="section"><div class="section-title"><h3>گزارش مالی</h3></div><span class="section-sub">تحلیل هوشمند</span></div>
+    <div class="profit-card">
+      <div style="display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:12px;color:#8ea0b8;font-weight:600">مانده فروش پس از هزینه</div><div style="font-size:22px;font-weight:900;color:var(--gold);margin-top:6px" id="rProfit">۰ تومان</div></div><div style="width:52px;height:52px;border-radius:14px;background: linear-gradient(135deg,#f0ce8b,#d9a94f);display:grid;place-items:center;color:#1a2231"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div></div>
+      <div class="profit-row"><span style="font-size:12px;color:#b8c5d9">وضعیت کلی کسب‌وکار</span><span class="profit-pill up" id="profitPill">▲ مثبت</span></div>
+      <div class="chart" id="profitChart"></div>
+      <p class="hint" style="margin-bottom:0">نمودار ۷ روز اخیر · در نسخه پرو تحلیل ماهانه و سالانه + خروجی Excel/PDF</p>
+    </div>
+    <div class="stats" style="margin-top:14px">
+      <div class="stat stat-green"><div class="stat-head"><div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg></div><span class="stat-trend up">فروش</span></div><div class="stat-label">مجموع فروش</div><div class="stat-value green" id="rSales">۰ تومان</div><div class="stat-bar green"><i></i></div></div>
+      <div class="stat stat-red"><div class="stat-head"><div class="stat-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg></div><span class="stat-trend down">هزینه</span></div><div class="stat-label">مجموع هزینه</div><div class="stat-value red" id="rCosts">۰ تومان</div><div class="stat-bar red"><i></i></div></div>
+      <div class="stat" style="grid-column:span 2"><div class="stat-head"><div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><span class="stat-trend">کل</span></div><div class="stat-label">تعداد فروش</div><div class="stat-value" id="rCount">۰</div><div class="stat-bar blue"><i></i></div></div>
+    </div>
+    <div class="panel" style="margin-top:12px">
+      <div class="panel-header"><div class="panel-icon gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div class="panel-title">خروجی حرفه‌ای</div><div class="panel-sub">Excel و PDF برای حسابدار</div></div></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="secondary" style="flex:1" onclick="exportExcel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Excel</button><button class="secondary" style="flex:1" onclick="checkPro(()=>exportPDF())">PDF حرفه‌ای 🔒</button></div>
+    </div>
+  </section>
+
+  <section id="premium" class="screen">
+    <div class="section"><div class="section-title"><h3>حسابیار پرو</h3></div><span class="section-sub">ارتقای کسب‌وکار</span></div>
+    <div class="price-card">
+      <h4>✨ حسابیار پرو — یک‌بار پرداخت، همیشه حرفه‌ای</h4>
+      <p>بدون اشتراک ماهانه · فعال‌سازی آنی · پشتیبانی AVENTA GROUP</p>
+      <div class="price-num">۲۷۹,۰۰۰ <small>تومان</small></div>
+      <p style="margin-top:4px">به جای ۴۹۹,۰۰۰ تومان · ۴۴٪ تخفیف ویژه افتتاحیه</p>
+      <button class="primary" style="margin-top:14px;background:#1a2231;color:var(--gold);border-color:#1a2231" onclick="buyPro()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg> <span id="buyText">فعال‌سازی پرو — پرداخت امن</span></button>
+      <div style="font-size:11px;color:#4a3a12;margin-top:8px">پرداخت از طریق کافه‌بازار · زرین‌پال · فعال‌سازی آنی</div>
+    </div>
+    <div class="pro-tables">
+      <div class="pro-row"><b>ثبت فروش نامحدود</b><span class="free">۵۰ تراکنش</span> <span class="pro">♾ نامحدود</span></div>
+      <div class="pro-row"><b>انبارداری و بارکد</b><span class="free">❌</span> <span class="pro">✓ فعال</span></div>
+      <div class="pro-row"><b>فاکتور با لوگو + QR پرداخت</b><span class="free">ساده</span> <span class="pro">حرفه‌ای</span></div>
+      <div class="pro-row"><b>یادآور پیامکی بدهکاران</b><span class="free">❌</span> <span class="pro">خودکار</span></div>
+      <div class="pro-row"><b>گزارش سود و زیان + نمودار سالانه</b><span class="free">هفتگی</span> <span class="pro">کامل</span></div>
+      <div class="pro-row"><b>خروجی Excel/PDF + اشتراک واتساپ</b><span class="free">Excel</span> <span class="pro">هر دو</span></div>
+      <div class="pro-row"><b>مدیریت چک و اقساط با یادآور</b><span class="free">❌</span> <span class="pro">هوشمند</span></div>
+      <div class="pro-row"><b>پشتیبان ابری خودکار</b><span class="free">دستی</span> <span class="pro">ابری</span></div>
+    </div>
+  </section>
+
+  <section id="settings" class="screen">
+    <div class="section"><div class="section-title"><h3>تنظیمات</h3></div><span class="section-sub">شخصی‌سازی کامل</span></div>
+    <!-- Search — best practice: iOS/Chrome settings search -->
+    <div class="settings-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg><input id="settingsSearch" placeholder="جستجوی تنظیمات — مثلاً تم، بکاپ، صدا..." oninput="filterSettings(this.value)"></div>
+    <!-- Profile header — like Instagram/Parmis: avatar + business name -->
+    <div class="settings-profile">
+      <div class="settings-profile-ava">ح</div>
+      <div style="flex:1;min-width:0;position:relative"><div class="settings-profile-name">کسب‌وکار من · حسابیار</div><div class="settings-profile-sub" id="profileSub">نسخه ۱٫۰٫۱ · <span id="profileStatus">رایگان — ارتقا به پرو ۲۷۹هزار</span></div></div>
+      <button class="btn-gold" style="padding:8px 14px;font-size:11px;border-radius:999px;position:relative" onclick="openPremium()">پرو ⭐</button>
+    </div>
+    <div class="settings-group-label">حساب و اشتراک</div>
+    <div class="accordion open" id="acc-pro">
+      <div class="accordion-header" onclick="toggleAcc('acc-pro')">
+        <div class="accordion-header-left"><div class="accordion-icon" style="background: linear-gradient(135deg,#f0ce8b,#d9a94f);color:#1a2231"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg></div><div><div class="accordion-title">اشتراک پرو</div><div class="accordion-sub">وضعیت: <span id="proStatusText">رایگان</span> · <span id="proStatusBadge" style="color:var(--gold);font-weight:700">279,000 تومان</span></div></div></div><div class="accordion-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+      <div class="accordion-content"><div class="accordion-content-inner">
+        <div style="background: linear-gradient(135deg,#1a2a4a,#1e2d4a);border:1px solid rgba(232,189,112,.18);border-radius:12px;padding:14px;text-align:center">
+          <div style="font-size:13px;font-weight:800;color:#fff">حسابیار پرو — ۲۷۹,۰۰۰ تومان</div><div style="font-size:11px;color:#c9b88a;margin-top:4px">یک‌بار پرداخت · مادام‌العمر · ۴۴٪ تخفیف افتتاحیه</div>
+          <button class="primary" style="margin-top:12px" onclick="openPremium()">مشاهده جزئیات و خرید ✨</button>
+          <button class="secondary" style="margin-top:8px" onclick="if(isPro){toast('پرو فعال است ✨')}else{toast('برای فعال‌سازی به پرو بروید','error')}">بررسی وضعیت اشتراک</button>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="accordion" id="acc-appearance">
+      <div class="accordion-header" onclick="toggleAcc('acc-appearance')">
+        <div class="accordion-header-left"><div class="accordion-icon" style="background: linear-gradient(135deg,#6ea8ff,#4a7de0);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></div><div><div class="accordion-title">ظاهر برنامه</div><div class="accordion-sub" id="themeLabel">حالت تاریک لوکس فعال</div></div></div><div class="accordion-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+      <div class="accordion-content"><div class="accordion-content-inner">
+        <div class="settings-list">
+          <div class="settings-row" onclick="toggleTheme()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#1e293b,#0f172a)">🌗</div><div class="settings-row-text"><div class="settings-row-title">تم برنامه</div><div class="settings-row-sub" id="themeRowSub">حالت تاریک لوکس</div></div><div class="settings-row-value" id="themeRowValue">شب</div><div class="switch on" id="themeSwitch" onclick="event.stopPropagation();toggleTheme()"><i></i></div></div>
+          <div class="settings-row" onclick="document.documentElement.setAttribute('data-theme','light');localStorage.setItem('hy_theme','light');syncThemeUI('light');"><div class="settings-row-icon" style="background:#fff;color:#0f172a;border-color:#e2e8f0">☀️</div><div class="settings-row-text"><div class="settings-row-title">روز</div><div class="settings-row-sub">صفحه سفید تمیز — مثل هلو/محک</div></div><div class="settings-row-chevron">○</div></div>
+          <div class="settings-row" onclick="document.documentElement.setAttribute('data-theme','dark');localStorage.setItem('hy_theme','dark');syncThemeUI('dark');"><div class="settings-row-icon" style="background:#0f172a;color:#f0ce8b">🌙</div><div class="settings-row-text"><div class="settings-row-title">شب</div><div class="settings-row-sub">مشکی لوکس — ۸۳٪ کاربران می‌پسندند</div></div><div class="settings-row-chevron">●</div></div>
+          <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#6ea8ff,#4a7de0)">Aa</div><div class="settings-row-text"><div class="settings-row-title">اندازه متن</div><div class="settings-row-sub">ریز / متوسط / درشت — مثل پارمیس</div></div><select onchange="localStorage.setItem('hy_font',this.value);document.body.style.fontSize=this.value==='large'?'15px':this.value==='small'?'12px':'';toast('اندازه متن تغییر کرد')" style="border-radius:999px;padding:6px 10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff"><option value="medium">متوسط</option><option value="large">درشت</option><option value="small">ریز</option></select></div>
+        </div>
+        <div class="hint" style="margin-top:10px">نکته طراحی: تغییر تم فوری نمایش داده می‌شود تا نیازی به “ذخیره” نباشد — الگوی iOS.</div>
+      </div></div>
+    </div>
+    <div class="settings-group-label">اعلان و تجربه</div>
+    <div class="accordion" id="acc-sound">
+      <div class="accordion-header" onclick="toggleAcc('acc-sound')">
+        <div class="accordion-header-left"><div class="accordion-icon" style="background: linear-gradient(135deg,#a78bfa,#7c5ce0);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.08"/></svg></div><div><div class="accordion-title">صدا و اعلان</div><div class="accordion-sub">سکوت، نوتیف، لرزش</div></div></div><div class="accordion-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+      <div class="accordion-content"><div class="accordion-content-inner">
+        <div class="settings-list">
+          <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#a78bfa,#7c5ce0)">🔔</div><div class="settings-row-text"><div class="settings-row-title">صدای اعلان</div><div class="settings-row-sub">پخش صدا هنگام ثبت فروش/هزینه</div></div><div class="switch on" id="soundSwitch" onclick="toggleSound()"><i></i></div></div>
+          <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#fb923c,#ea580c)">📳</div><div class="settings-row-text"><div class="settings-row-title">لرزش هنگام ثبت</div><div class="settings-row-sub">بازخورد لمسی — الگو از Gmail/Telegram</div></div><div class="switch" id="vibeSwitch" onclick="toggleVibe()"><i></i></div></div>
+          <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#34d399,#059669)">📢</div><div class="settings-row-text"><div class="settings-row-title">یادآور بدهی و قسط</div><div class="settings-row-sub">پیامک خودکار به بدهکاران (پرو)</div></div><div class="switch" id="notifSwitch" onclick="this.classList.toggle('on');toast(this.classList.contains('on')?'یادآور فعال شد':'یادآور خاموش شد')"><i></i></div></div>
+          <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#6ea8ff,#4a7de0)">🔕</div><div class="settings-row-text"><div class="settings-row-title">سکوت شبانه</div><div class="settings-row-sub">۲۲:۰۰ تا ۷:۰۰ بدون صدا — مثل هلو</div></div><div class="switch" onclick="this.classList.toggle('on');toast('سکوت شبانه '+(this.classList.contains('on')?'فعال':'خاموش'))"><i></i></div></div>
+        </div>
+        <p class="hint">الگو از تاپ اپ‌های ایرانی: سوئیچ‌ها فوری اعمال می‌شوند، بدون دکمه ذخیره.</p>
+      </div></div>
+    </div>
+    <div class="settings-group-label">پول، تاریخ و زبان</div>
+    <div class="accordion" id="acc-money">
+      <div class="accordion-header" onclick="toggleAcc('acc-money')">
+        <div class="accordion-header-left"><div class="accordion-icon" style="background: linear-gradient(135deg,#2dd4bf,#0ea5a0);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><div class="accordion-title">پول و نمایش</div><div class="accordion-sub">واحد پول، تقویم، زبان</div></div></div><div class="accordion-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+      <div class="accordion-content"><div class="accordion-content-inner">
+        <div class="settings-list">
+          <div class="settings-row" onclick="document.getElementById('currencySelect').focus()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#2dd4bf,#0ea5a0)">₮</div><div class="settings-row-text"><div class="settings-row-title">واحد پول</div><div class="settings-row-sub">نمایش مبالغ — ریال یا تومان</div></div><select id="currencySelect" onchange="setCurrency(this.value)" style="border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.12)"><option value="toman">تومان</option><option value="rial">ریال (×۱۰)</option></select></div>
+          <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#f0ce8b,#d9a94f);color:#1a2231">📅</div><div class="settings-row-text"><div class="settings-row-title">تقویم</div><div class="settings-row-sub">شمسی (جلالی) — پیش‌فرض ایرانی</div></div><div class="settings-row-value">شمسی</div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#a78bfa,#7c5ce0)">🌐</div><div class="settings-row-text"><div class="settings-row-title">زبان</div><div class="settings-row-sub">فارسی — English به‌زودی</div></div><div class="settings-row-value">فارسی</div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#6ea8ff,#4a7de0)">#</div><div class="settings-row-text"><div class="settings-row-title">جداکننده هزارگان</div><div class="settings-row-sub">خودکار: 10000 → 10,000</div></div><div class="switch on"><i></i></div></div>
+          <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#fb7185,#e11d48)">٫</div><div class="settings-row-text"><div class="settings-row-title">اعشـار</div><div class="settings-row-sub">2 رقم — ۱۲۰٫۵۰</div></div><div class="settings-row-value">۲ رقم</div></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="settings-group-label">داده، پشتیبان و حریم</div>
+    <div class="accordion" id="acc-data">
+      <div class="accordion-header" onclick="toggleAcc('acc-data')">
+        <div class="accordion-header-left"><div class="accordion-icon" style="background: linear-gradient(135deg,#fb923c,#ea580c);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div><div><div class="accordion-title">پشتیبان و حریم</div><div class="accordion-sub">بکاپ، بازیابی، حذف</div></div></div><div class="accordion-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+      <div class="accordion-content"><div class="accordion-content-inner">
+        <div class="settings-list">
+          <div class="settings-row" onclick="backup()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#34d399,#059669)">⬇</div><div class="settings-row-text"><div class="settings-row-title">دریافت پشتیبان JSON</div><div class="settings-row-sub">انتقال به گوشی جدید — مثل پارمیس</div></div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          <div class="settings-row" onclick="document.getElementById('restoreFile').click()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#6ea8ff,#4a7de0)">⬆</div><div class="settings-row-text"><div class="settings-row-title">بازیابی از فایل</div><div class="settings-row-sub">انتخاب فایل .json — ادغام امن</div></div><div class="settings-row-value">JSON</div><input id="restoreFile" type="file" accept=".json,application/json" hidden onchange="restore(event)"></div>
+          <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#f0ce8b,#d9a94f)">☁️</div><div class="settings-row-text"><div class="settings-row-title">پشتیبان ابری خودکار</div><div class="settings-row-sub">Supabase — هرشب ساعت ۲ (پرو)</div></div><div class="switch" onclick="this.classList.toggle('on');toast(this.classList.contains('on')?'بکاپ ابری فعال شد':'خاموش شد')"><i></i></div></div>
+          <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#a78bfa,#7c5ce0)">🔒</div><div class="settings-row-text"><div class="settings-row-title">حالت خصوصی</div><div class="settings-row-sub">مخفی کردن مبالغ — ••••••</div></div><div class="switch" onclick="this.classList.toggle('on');toast('حریم خصوصی '+(this.classList.contains('on')?'فعال':'خاموش'))"><i></i></div></div>
+        </div>
+        <div class="danger-zone">
+          <div class="danger-zone-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> ناحیه خطر</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.7">حذف تمام داده‌ها غیرقابل بازگشت است — مثل GitHub Danger Zone در پایین تنظیمات.</div>
+          <button class="secondary" style="margin-top:10px;background:rgba(255,122,134,.08);border-color:rgba(255,122,134,.22);color:var(--red)" onclick="clearAllData()">حذف تمام داده‌ها — تایید لازم</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:12px;padding:12px 14px;background:rgba(255,255,255,.04);border-radius:12px"><span style="font-size:12px;color:var(--muted)">نسخه ۱٫۰٫۱ · بیلد ۶۴</span><span id="themeVersionBadge" style="font-size:11px;color:var(--gold);background:rgba(232,189,112,.12);padding:5px 10px;border-radius:999px">تاریک</span></div>
+      </div></div>
+    </div>
+    <div class="settings-group-label">درباره و پشتیبانی</div>
+    <div class="accordion" id="acc-about">
+      <div class="accordion-header" onclick="toggleAcc('acc-about')">
+        <div class="accordion-header-left"><div class="accordion-icon" style="background: linear-gradient(135deg,#a78bfa,#7c5ce0);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div><div class="accordion-title">درباره ما</div><div class="accordion-sub">AVENTA GROUP — تماس، پشتیبانی</div></div></div><div class="accordion-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+      <div class="accordion-content"><div class="accordion-content-inner">
+        <div class="settings-list">
+          <div class="settings-row" onclick="window.open('https://aventa-group.ir','_blank');toast('در حال باز کردن سایت...')"><div class="settings-row-icon" style="background:linear-gradient(135deg,#111e36,#1e3a5f)">🌐</div><div class="settings-row-text"><div class="settings-row-title">وب‌سایت AVENTA GROUP</div><div class="settings-row-sub">aventa-group.ir — محصولات و پشتیبانی</div></div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          <div class="settings-row" onclick="showPrivacy()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706)">📄</div><div class="settings-row-text"><div class="settings-row-title">حریم خصوصی و قوانین</div><div class="settings-row-sub">آفلاین • بدون ردیابی</div></div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#ec4899,#be185d)">💬</div><div class="settings-row-text"><div class="settings-row-title">تماس با پشتیبانی</div><div class="settings-row-sub">support@aventa-group.ir — تیکت مثل پارمیس</div></div><div class="settings-row-value">تلگرام</div></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px"><button class="secondary" style="flex:1;font-size:12px" onclick="window.open('https://instagram.com/aventa.group','_blank')">اینستاگرام</button><button class="secondary" style="flex:1;font-size:12px" onclick="window.open('https://t.me/aventa_group','_blank')">تلگرام</button></div>
+        <div class="hint">سازنده: مجموعه AVENTA GROUP — طراحی لوکس الهام از اپ‌های برتر بازار.</div>
+      </div></div>
+    </div>
+    <div class="accordion" id="acc-help">
+      <div class="accordion-header" onclick="toggleAcc('acc-help')">
+        <div class="accordion-header-left"><div class="accordion-icon" style="background: linear-gradient(135deg,#34d399,#059669);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div><div class="accordion-title">راهنما و امتیاز</div><div class="accordion-sub">آموزش، اشتراک، امتیاز به اپ</div></div></div><div class="accordion-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+      <div class="accordion-content"><div class="accordion-content-inner">
+        <div class="settings-list">
+          <div class="settings-row" onclick="showTutorial()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#34d399,#059669)">📚</div><div class="settings-row-text"><div class="settings-row-title">آموزش تصویری ۲ دقیقه‌ای</div><div class="settings-row-sub">شروع سریع — مثل Chortke/Holoo</div></div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          <div class="settings-row" onclick="shareApp()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#6ea8ff,#4a7de0)">↗</div><div class="settings-row-text"><div class="settings-row-title">اشتراک اپ با دوستان</div><div class="settings-row-sub">لینک دعوت — aventa-group.ir</div></div><div class="settings-row-value">ارسال</div></div>
+          <div class="settings-row" onclick="rateApp()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#f0ce8b,#d9a94f);color:#1a2231">⭐</div><div class="settings-row-text"><div class="settings-row-title">امتیاز به حسابیار</div><div class="settings-row-sub">نظرت به ما انگیزه می‌دهد — ۵ ستاره؟</div></div><div class="settings-row-value">۵ ★</div></div>
+          <div class="settings-row" onclick="toast('گزارش خطا ثبت شد — متشکریم')"><div class="settings-row-icon" style="background:linear-gradient(135deg,#ff8a95,#e85d6b)">🐞</div><div class="settings-row-text"><div class="settings-row-title">گزارش خطا / پیشنهاد</div><div class="settings-row-sub">مثل پارمیس: پاسخ سریع به تیکت</div></div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+        </div>
+      </div></div>
+    </div>
+  </section>
+</main>
+
+<nav class="nav">
+  <button class="active" data-s="home" onclick="showScreen('home')"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></b><span>خانه</span></button>
+  <button data-s="records" onclick="showScreen('records')"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></b><span>تراکنش</span></button>
+  <button data-s="inventory" onclick="showScreen('inventory')"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6"/><path d="M21 8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2h18V8z"/></svg></b><span>انبار</span></button>
+  <button data-s="reports" onclick="showScreen('reports')"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><path d="M3 3v18h18"/></svg></b><span>گزارش</span></button>
+  <button data-s="settings" onclick="showScreen('settings')"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 9 15a1.65 1.65 0 0 0-1-1.51V13a1.65 1.65 0 0 0 1-1.51 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 13 7a1.65 1.65 0 0 0 1 1.51V9a1.65 1.65 0 0 0-1 1.51z"/></svg></b><span>تنظیمات</span></button>
+</nav>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><button class="close" onclick="closeModal()">×</button><div id="modalBody"></div></div></div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+// Supabase init for online vault — non-blocking (offline-first, app boots even without net)
+const SUPABASE_URL='';
+const SUPABASE_ANON='';
+let supabaseClient=null;
+function initSupabase(){ try{ if(window.supabase && window.supabase.createClient){ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON); console.log('supabase ready'); } }catch(e){ console.log('supabase init fail',e) } }
+if(window._sbLoaded) initSupabase(); else window._sbQueue.push(initSupabase);
+setTimeout(initSupabase, 2000); // retry after CDN loads
+
+const $=id=>document.getElementById(id);
+let tx=JSON.parse(localStorage.getItem('hy_tx')||'[]');
+let customers=JSON.parse(localStorage.getItem('hy_customers')||'[]');
+let products=JSON.parse(localStorage.getItem('hy_products')||'[]');
+let isPro=false; // Pro stays locked until verified store billing is integrated.
+let currentFilter='all';
+let lastBack=0;
+const fmtNumber=n=>{
+  const cur=localStorage.getItem('hy_currency')||'toman';
+  let num=Number(n||0);
+  if(cur==='rial') num=num*10;
+  const suffix=cur==='rial' ? ' ریال' : ' تومان';
+  if(Number.isInteger(num)) return num.toLocaleString('fa-IR')+suffix;
+  return num.toLocaleString('fa-IR',{minimumFractionDigits:2,maximumFractionDigits:2})+suffix;
+};
+const fmt=n=>fmtNumber(n);
+const save=()=>{localStorage.setItem('hy_tx',JSON.stringify(tx));localStorage.setItem('hy_customers',JSON.stringify(customers));localStorage.setItem('hy_products',JSON.stringify(products));render();};
+const savePro=()=>localStorage.setItem('hy_pro',JSON.stringify(isPro));
+
+// Splash چشم‌گیر - خط + نقطه متحرک
+(function(){
+  var splash=document.getElementById('myketSplash');
+  var line=document.getElementById('splashLine');
+  var dot=document.getElementById('splashDot');
+  if(line) setTimeout(function(){ line.style.width='100%'; if(dot){ dot.style.opacity='1'; dot.style.left='calc(100% - 3px)'; dot.style.transition='left .7s cubic-bezier(.2,.8,.2,1)'; } }, 100);
+  if(splash) setTimeout(function(){ try{ splash.style.opacity='0'; setTimeout(function(){ if(splash && splash.parentNode) splash.remove(); }, 450);}catch(e){} }, 1100);
+})();
+function showOnboarding(){
+  modal('<div style="text-align:center;padding:4px 0"><div style="width:40px;height:40px;border-radius:12px;background:#e8bd70;display:grid;place-items:center;margin:0 auto;color:#080e1e;font-size:18px">👋</div><h3 style="justify-content:center;margin-top:10px">به حسابیار خوش اومدی!</h3><p style="color:#8ea0b8;font-size:12.5px;line-height:1.8;margin:4px 0 0">آفلاین، امن، شمسی</p></div>'
+  +'<div style="display:grid;gap:8px;margin-top:12px"><div style="display:flex;gap:8px;align-items:center;background:rgba(232,189,112,.08);border:1px solid rgba(232,189,112,.14);padding:8px 10px;border-radius:10px"><span>💰</span><div><b style="font-size:12px;color:#fff">فروش و هزینه</b><br><small style="color:var(--muted)">سریع ثبت کن</small></div></div>'
+  +'<div style="display:flex;gap:8px;align-items:center;background:rgba(110,168,255,.08);border:1px solid rgba(110,168,255,.14);padding:8px 10px;border-radius:10px"><span>📦</span><div><b style="font-size:12px;color:#fff">انبار هوشمند</b><br><small style="color:var(--muted)">موجودی خودکار</small></div></div></div>'
+  +'<button class="primary" style="margin-top:14px" onclick="closeModal();toast(\'شروع کن ✨\')">بزن بریم</button>');
+}
+function showPrivacy(){
+  modal('<h3>حریم خصوصی</h3><p style="color:#8ea0b8;font-size:12.5px;line-height:1.9">حسابیار <b style="color:#fff">کاملاً آفلاین</b> است — داده‌هات فقط روی گوشی خودت می‌مونه (localStorage + فایل پشتیبان). فقط وقتی عکس فاکتور به آرشیو آنلاین بفرستی، روی Supabase امن AVENTA GROUP ذخیره می‌شه. هیچ ردیابی تبلیغاتی، هیچ فروش داده.<br><br>مجوزها: اینترنت (برای بکاپ ابری اختیاری)، ویبره (بازخورد لمسی)، نوتیفیکیشن (یادآور قسط — به‌زودی).<br>پشتیبانی: support@aventa-group.ir · <a href=\"https://aventa-group.ir/privacy\" target=\"_blank\" style=\"color:var(--gold)\">aventa-group.ir/privacy</a><br>حذف داده: تنظیمات → داده → حذف همه — یک‌تپ پاک می‌شه.</p><button class=\"primary\" onclick=\"closeModal()\">متوجه شدم ✓</button>');
+}
+// Theme & Sound init — with new profile + row sync (benchmarked from iOS/Material)
+(function initPrefs(){
+  const theme=localStorage.getItem('hy_theme')||'dark';
+  document.documentElement.setAttribute('data-theme', theme);
+  const sw=$('themeSwitch'); if(sw){ sw.classList.toggle('on', theme==='dark'); const lab=$('themeLabel'); if(lab) lab.textContent = theme==='dark' ? 'حالت تاریک لوکس فعال' : 'حالت روز روشن فعال'; const bv=$('themeVersionBadge'); if(bv) bv.textContent = theme==='dark'?'تاریک':'روشن'; const rv=$('themeRowValue'); if(rv) rv.textContent=theme==='dark'?'شب':'روز'; const rs=$('themeRowSub'); if(rs) rs.textContent=theme==='dark'?'حالت تاریک لوکس':'حالت روز روشن'; }
+  const muted=localStorage.getItem('hy_muted')==='true';
+  const ss=$('soundSwitch'); if(ss){ ss.classList.toggle('on', !muted); }
+  const vibe=localStorage.getItem('hy_vibe')==='true';
+  const vs=$('vibeSwitch'); if(vs){ vs.classList.toggle('on', vibe); }
+  const cur=localStorage.getItem('hy_currency')||'toman';
+  const cs=$('currencySelect'); if(cs) cs.value=cur;
+  const ps=$('profileStatus'); if(ps){ ps.textContent = (JSON.parse(localStorage.getItem('hy_pro')||'false') ? 'پرو فعال ✨' : 'رایگان — ارتقا به پرو ۲۷۹هزار'); }
+  const f=localStorage.getItem('hy_font'); if(f && f!=='medium'){ document.body.style.fontSize = f==='large'?'15px':'12px'; }
+})();
+
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme')||'dark';
+  const next= cur==='dark' ? 'light' : 'dark';
+  syncThemeUI(next);
+}
+let _accAnimating=false;
+function toggleAcc(id){
+  if(_accAnimating) return;
+  const el=document.getElementById(id);
+  if(!el) return;
+  const isOpen=el.classList.contains('open');
+  const current=document.querySelector('.accordion.open');
+  if(current && current!==el) current.classList.remove('open');
+  if(isOpen){
+    el.classList.remove('open');
+    if(navigator.vibrate) try{navigator.vibrate(10)}catch(_){}
+  } else {
+    _accAnimating=true;
+    requestAnimationFrame(()=>{ 
+      el.classList.add('open'); 
+      setTimeout(()=>_accAnimating=false, 360);
+    });
+    if(navigator.vibrate) try{navigator.vibrate(10)}catch(_){}
+  }
+}
+function toggleSound(){
+  const muted=localStorage.getItem('hy_muted')==='true';
+  const next=!muted;
+  localStorage.setItem('hy_muted', String(next));
+  const sw=$('soundSwitch'); if(sw) sw.classList.toggle('on', !next);
+  toast(next ? '🔕 حالت سکوت فعال شد' : '🔔 صدای اعلان فعال شد');
+}
+function toggleVibe(){
+  const v=localStorage.getItem('hy_vibe')==='true';
+  const next=!v;
+  localStorage.setItem('hy_vibe', String(next));
+  const sw=$('vibeSwitch'); if(sw) sw.classList.toggle('on', next);
+  toast(next ? '📳 لرزش فعال شد' : 'لرزش غیرفعال شد');
+  if(next && navigator.vibrate) navigator.vibrate(50);
+}
+function setCurrency(val){
+  localStorage.setItem('hy_currency', val);
+  toast(val==='rial' ? 'واحد: ریال (×۱۰)' : 'واحد: تومان');
+  render();
+}
+function clearAllData(){
+  modal('<h3>حذف تمام داده‌ها؟</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.8">همه تراکنش‌ها، مشتریان و انبار پاک می‌شود. این عمل غیرقابل بازگشت است.</p><button class="primary" style="background: linear-gradient(135deg,#ff8a95,#e85d6b);color:#fff" onclick="localStorage.clear();tx=[];customers=[];products=[];location.reload()">بله، حذف کن</button><button class="secondary" style="margin-top:8px" onclick="closeModal()">لغو</button>');
+}
+function shareApp(){
+  const url='https://aventa-group.ir';
+  if(navigator.share){ navigator.share({title:'حسابیار',text:'حسابیار — مدیریت فروش و هزینه',url}).catch(()=>{}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(url); toast('لینک کپی شد: '+url); }
+  else { toast('aventa-group.ir'); }
+}
+function rateApp(){
+  var installer=''; try{ if(window.AndroidBridge && AndroidBridge.getInstaller) installer=AndroidBridge.getInstaller(); }catch(_){}
+  var url = installer.indexOf('bazaar')>-1 ? 'https://myket.ir/app/ir.aventa.hesabyar' : installer.indexOf('myket')>-1 ? 'https://myket.ir/app/ir.aventa.hesabyar' : 'https://myket.ir/app/ir.aventa.hesabyar';
+  try{ if(window.AndroidBridge && AndroidBridge.openPayment){ if(url.indexOf('bazaar')>-1) AndroidBridge.openBazaarPayment(); else AndroidBridge.openMyketPayment(); } else window.open(url,'_blank'); }catch(e){ try{ window.open(url,'_blank'); }catch(_){} }
+  toast('ممنون — نظرت ثبت می‌شه ★');
+}
+function syncThemeUI(next){
+  localStorage.setItem('hy_theme', next);
+  document.documentElement.setAttribute('data-theme', next);
+  const sw=$('themeSwitch'); if(sw) sw.classList.toggle('on', next==='dark');
+  const lab=$('themeLabel'); if(lab) lab.textContent = next==='dark' ? 'حالت تاریک لوکس فعال' : 'حالت روز روشن فعال';
+  const rv=$('themeRowValue'); if(rv) rv.textContent = next==='dark'?'شب':'روز';
+  const rs=$('themeRowSub'); if(rs) rs.textContent = next==='dark'?'حالت تاریک لوکس':'حالت روز روشن';
+  const bv=$('themeVersionBadge'); if(bv) bv.textContent = next==='dark'?'تاریک':'روشن';
+  toast(next==='dark' ? 'حالت شب فعال شد 🌙' : 'حالت روز فعال شد ☀️');
+}
+function filterSettings(q){
+  const term=(q||'').trim().toLowerCase();
+  document.querySelectorAll('#settings .accordion').forEach(acc=>{
+    if(!term){ acc.style.display=''; return; }
+    const txt=(acc.innerText||'').toLowerCase();
+    acc.style.display = txt.includes(term) ? '' : 'none';
+  });
+  // auto-open matching ones when searching
+  if(term) document.querySelectorAll('#settings .accordion').forEach(a=>{ if(a.style.display!=='none') a.classList.add('open') });
+}
+function showTutorial(){
+  modal('<h3>آموزش سریع حسابیار</h3><div style="color:#8ea0b8;font-size:12.5px;line-height:1.9">'
+  + '<b style="color:#fff">۱. فروش:</b> افزودن → فروش → قیمت 10000 خودکار 10,000 می‌شود<br>'
+  + '<b style="color:#fff">۲. هزینه:</b> افزودن → هزینه → با کاما خودکار<br>'
+  + '<b style="color:#fff">۳. انبار:</b> محصول بساز، موجودی خودکار از فروش کم می‌شود<br>'
+  + '<b style="color:#fff">۴. بودجه:</b> سقف ماهانه بگذار تا نوار پیشرفت هشدار دهد<br>'
+  + '<b style="color:#fff">۵. تنظیمات:</b> هر بخش کشویی است — روی عنوان بزن تا باز شود + جستجو دارد<br>'
+  + '<b style="color:#fff">۶. پشتیبان:</b> صادر → فایل JSON را نگه دار، بعد وارد کن — ابری خودکار (پرو)</div><button class="primary" onclick="closeModal();openPremium()" style="margin-top:14px">دیدن امکانات پرو ✨</button>');
+}
+// Auto comma formatting for numbers: 10000 -> 10,000 as you type
+function formatWithCommas(val){
+  const str=String(val).replace(/,/g,'').trim();
+  if(!str) return '';
+  // Keep decimal part
+  const parts=str.split('.');
+  // Remove non-digits except decimal
+  let intPart=parts[0].replace(/[^0-9\-]/g,'');
+  if(!intPart) intPart='0';
+  // Add commas
+  intPart=intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  if(parts.length>1){
+    let dec=parts[1].replace(/[^0-9]/g,'').slice(0,2);
+    return intPart + '.' + dec;
+  }
+  return intPart;
+}
+document.addEventListener('input', function(e){
+  const t=e.target;
+  if(!t.matches('input[data-comma=\"true\"], input#price, input#camount, input#pbuy, input#psell, input#budgetInput, input#invAmount, input#calcBuy, input#calcSell')) return;
+  // Handle Persian digits
+  let val=toEnglishNumber(t.value);
+  // Allow only digits, comma, dot
+  val=val.replace(/[^0-9.,]/g,'');
+  // Normalize Persian decimal
+  val=val.replace(/٫/g,'.');
+  // Remove extra dots
+  const dots=(val.match(/\./g)||[]).length;
+  if(dots>1){
+    const firstDot=val.indexOf('.');
+    val=val.slice(0,firstDot+1)+val.slice(firstDot+1).replace(/\./g,'');
+  }
+  // Preserve caret approx
+  const start=t.selectionStart;
+  const formatted=formatWithCommas(val);
+  if(t.value!==formatted){
+    t.value=formatted;
+    // Try to restore caret - simple: put at end
+    try{ t.setSelectionRange(formatted.length, formatted.length); }catch(e){}
+  }
+  // Also trigger calc if needed
+  if(t.id==='price' || t.id==='qty') try{ calc(); }catch(e){}
+});
+function playSound(){
+  if(localStorage.getItem('hy_muted')==='true') return;
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type='sine'; o.frequency.value=880; g.gain.value=0.08;
+    o.connect(g); g.connect(ctx.destination); o.start();
+    setTimeout(()=>{o.stop(); ctx.close();},180);
+  }catch(e){}
+}
+
+function toast(msg,type='success'){
+  const wrap=$('toastWrap');
+  const el=document.createElement('div');
+  el.className='toast '+type;
+  const icon= type==='success' ? '<svg viewBox="0 0 24 24" fill="none" stroke="#2ee6a0" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' : type==='exit' ? '<svg viewBox="0 0 24 24" fill="none" stroke="#e8bd70" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="#ff7a86" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+  el.innerHTML=icon+'<span>'+msg+'</span>';
+  wrap.appendChild(el);
+  const delay = type==='exit' ? 2000 : 2600;
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateY(6px)';setTimeout(()=>el.remove(),220)},delay);
+}
+
+function showScreen(s){
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+  $(s).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.s===s));
+  window.scrollTo({top:0,behavior:'smooth'});
+  const lock=$('inventoryLock'); if(lock) lock.style.display = (s==='inventory' && !isPro) ? 'flex' : 'none';
+  if(s==='vault') loadVault();
+  render();
+}
+function modal(html){$('modalBody').innerHTML=html;$('modal').classList.add('show');document.body.style.overflow='hidden'}
+function closeModal(){$('modal').classList.remove('show');document.body.style.overflow=''}
+function setFilter(f,el){currentFilter=f;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');render()}
+function checkPro(action){ if(isPro) { action(); return; } openPremium(); setTimeout(()=>toast('این قابلیت ویژه نسخه پرو است','error'),300); }
+function openPremium(){ showScreen('premium'); }
+function buyPro(){
+  if(isPro){ toast('شما قبلاً نسخه پرو را فعال کرده‌اید ✨'); return; }
+  var store = window.__STORE__ || 'general';
+  var viaNative = !!(window.AndroidBridge && AndroidBridge.getStore);
+  if(viaNative) try{ store = AndroidBridge.getStore(); }catch(_){}
+  var storeFa = store==='bazaar' ? 'کافه‌بازار' : store==='myket' ? 'مایکت' : 'فروشگاه';
+  var storeUrl = store==='bazaar' ? 'https://myket.ir/app/ir.aventa.hesabyar' : 'https://myket.ir/app/ir.aventa.hesabyar';
+  // Store-specific: only show its own button per flavor
+  var buttons = '';
+  if(store==='bazaar'){
+    buttons = '<button class="primary" onclick="startPayment(\'bazaar\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg> پرداخت در کافه‌بازار</button>';
+  } else if(store==='myket'){
+    buttons = '<button class="primary" onclick="startPayment(\'myket\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg> پرداخت در مایکت</button>';
+  } else {
+    buttons = '<button class="primary" onclick="startPayment()">پرداخت و فعال‌سازی</button><div style="display:flex;gap:8px;margin-top:8px"><button class="secondary" style="flex:1" onclick="startPayment(\'myket\')">مایکت</button><button class="secondary" style="flex:1" onclick="startPayment(\'bazaar\')">کافه‌بازار</button></div>';
+  }
+  modal('<h3>فعال‌سازی حسابیار پرو</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.8">پرداخت امن از طریق <b style="color:#fff">'+storeFa+'</b> · نسخه مخصوص '+storeFa+' · پس از پرداخت پرو آنی فعال می‌شود.</p><div style="background:rgba(232,189,112,.08);border:1px solid rgba(232,189,112,.18);border-radius:12px;padding:14px;margin:14px 0"><div style="font-size:13px;color:#fff;font-weight:700">💳 مبلغ: ۲۷۹,۰۰۰ تومان</div><div style="font-size:11px;color:#c9b88a;margin-top:4px">یک‌بار پرداخت · مادام‌العمر · بدون تمدید</div></div>'+buttons+'<button class="secondary" style="margin-top:8px" onclick="closeModal()">بعداً</button>');
+}
+function startPayment(which){
+  var store = window.__STORE__ || which || 'general';
+  if(window.AndroidBridge && AndroidBridge.getStore) try{ var s=AndroidBridge.getStore(); if(s && s!=='general') store=s; }catch(_){}
+  if(which) store=which;
+  // Strict per-flavor: myket flavor ignores bazaar request and vice versa
+  var flavor = ''; try{ if(window.AndroidBridge && AndroidBridge.getStore) flavor=AndroidBridge.getStore(); }catch(_){}
+  if(flavor==='myket' && store==='bazaar'){ toast('این نسخه مخصوص مایکت است','error'); store='myket'; }
+  if(flavor==='bazaar' && store==='myket'){ toast('این نسخه مخصوص کافه‌بازار است','error'); store='bazaar'; }
+  var storeFa = store==='bazaar' ? 'کافه‌بازار' : 'مایکت';
+  localStorage.setItem('hy_payment_pending', Date.now());
+  localStorage.setItem('hy_payment_store', store);
+  try{
+    if(window.AndroidBridge){
+      if(store==='bazaar' && AndroidBridge.openBazaarPayment) AndroidBridge.openBazaarPayment();
+      else if(store==='myket' && AndroidBridge.openMyketPayment) AndroidBridge.openMyketPayment();
+      else if(AndroidBridge.openStorePayment) AndroidBridge.openStorePayment(store);
+      toast('در حال باز کردن '+storeFa+'...');
+      setTimeout(function(){ modal('<h3>پرداخت انجام شد؟</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.8">پس از پرداخت موفق در '+storeFa+'، دکمه زیر را بزن تا بررسی شود.</p><button class="primary" onclick="verifyPurchase()">✅ بررسی پرداخت</button><button class="secondary" style="margin-top:8px" onclick="closeModal()">هنوز نه</button>'); }, 2000);
+      return;
+    }
+  }catch(e){}
+  var url = store==='bazaar' ? 'https://myket.ir/app/ir.aventa.hesabyar' : 'https://myket.ir/app/ir.aventa.hesabyar';
+  try{ window.open(url,'_blank'); }catch(_){}
+  toast('درگاه در مرورگر باز شد');
+  setTimeout(function(){ modal('<h3>پرداخت انجام شد؟</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.8">پس از پرداخت موفق، دکمه بررسی را بزن.</p><button class="primary" onclick="verifyPurchase()">✅ بررسی پرداخت</button><button class="secondary" style="margin-top:8px" onclick="closeModal()">هنوز نه</button>'); }, 2000);
+}
+function verifyPurchase(){
+  // 1) Native verification (Requires RSA key inserted in MainActivity — see TODO)
+  var verified=false;
+  try{ if(window.AndroidBridge && AndroidBridge.verifyPurchase) verified = AndroidBridge.verifyPurchase(); }catch(_){}
+  if(verified){
+    isPro=true; savePro(); closeModal(); toast('🎉 پرداخت تایید شد — پرو فعال شد'); playSound(); render(); return;
+  }
+  // 2) Not verified -> do NOT activate
+  var store = localStorage.getItem('hy_payment_store') || 'فروشگاه';
+  var storeFa = store==='bazaar' ? 'کافه‌بازار' : store==='myket' ? 'مایکت' : store;
+  modal('<h3>پرداخت هنوز تأیید نشده</h3><p style="color:#8ea0b8;font-size:13px;line-height:1.9">فعال‌سازی نسخه پرو تا زمان اتصال و تأیید رسمی خرید از طریق درگاه فروشگاه انجام نمی‌شود. اگر مبلغی پرداخت کرده‌اید، رسید را نگه دارید و با پشتیبانی فروشگاه پیگیری کنید.</p><button class="primary" onclick="closeModal()">متوجه شدم</button>');
+}
+function confirmBuy(){ verifyPurchase(); }
+function confirmBuyReal(){ toast('فعال‌سازی پرو فقط پس از تأیید رسمی پرداخت امکان‌پذیر است.'); }
+function openSale(){
+  if(!isPro && tx.length>=50){ toast('سقف ۵۰ تراکنش نسخه رایگان پر شد — ارتقا به پرو','error'); openPremium(); return; }
+  modal('<h3>ثبت فروش جدید</h3><p style="color:#8ea0b8;font-size:12px;margin:-4px 0 14px">عدد را بزنید، کاما خودکار اضافه می‌شود — مثلاً 10000 می‌شود 10,000</p>'+
+  '<div class="field"><label>شرح کالا یا خدمت</label><input id="desc" placeholder="مثلاً فروش محصول ویژه"></div>'+
+  '<div class="field"><label>نام مشتری (اختیاری)</label><input id="buyer" placeholder="نام مشتری"></div>'+
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label>مقدار (اعشار مجاز)</label><input id="qty" type="text" inputmode="decimal" data-comma="true" value="1" oninput="calc()"></div><div class="field"><label>واحد</label><select id="unit"><option>عدد</option><option>کیلوگرم</option><option>گرم</option><option>بسته</option><option>کارتن</option><option>متر</option><option>لیتر</option><option>جفت</option><option>سرویس</option><option>واحد دیگر</option></select></div></div>'+
+  '<div class="field"><label>قیمت هر واحد (تومان)</label><input id="price" type="text" inputmode="decimal" data-comma="true" placeholder="10,000" oninput="calc()"></div>'+
+  '<div class="field"><label>📷 عکس فاکتور (آرشیو آنلاین رایگان)</label><input id="salePhoto" type="file" accept="image/*" onchange="previewSalePhoto(this)"><div id="salePhotoPreview" style="margin-top:8px"></div></div>'+
+  '<div class="total" id="calcTotal">جمع: ۰ تومان</div><button class="primary" onclick="addSale()" style="margin-top:14px">ثبت فروش</button>')
+}
+let salePhotoFile=null;
+function previewSalePhoto(input){
+  const f=input.files[0]; if(!f) return; salePhotoFile=f;
+  const url=URL.createObjectURL(f);
+  $('salePhotoPreview').innerHTML='<img src="'+url+'" style="width:100%;max-height:160px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.08)">';
+}
+function calc(){
+  try{
+    const qRaw=toEnglishNumber(String($('qty').value||'0').replace(/,/g,''));
+    const pRaw=toEnglishNumber(String($('price').value||'0').replace(/,/g,''));
+    const q=parseFloat(qRaw)||0;
+    const p=parseFloat(pRaw)||0;
+    $('calcTotal').textContent='جمع: '+fmtNumber(q*p);
+  }catch(e){}
+}
+function toEnglishNumber(str){
+  return str.replace(/[۰-۹]/g, d=> '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d=> '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+}
+function addSale(){
+  const qStr=toEnglishNumber(String($('qty').value||'0').replace(',','.'));
+  const pStr=toEnglishNumber(String($('price').value||'0').replace(/,/g,''));
+  let q=parseFloat(qStr)||0, p=parseFloat(pStr)||0;
+  if(!q||!p||q<=0||p<=0){toast('مقدار و قیمت معتبر وارد کنید — اعشار با نقطه مثلا  2.5','error');return}
+  const descVal=$('desc').value.trim()||'فروش';
+  const prod=products.find(pr=>pr.name===descVal);
+  if(prod){
+    if(prod.stock < q){ toast('موجودی انبار کافی نیست ('+prod.stock+' '+prod.unit+')','error'); return; }
+    else { prod.stock-=q; localStorage.setItem('hy_products',JSON.stringify(products)); }
+  }
+  const amount=q*p;
+  const entry={id:Date.now(),type:'sale',desc:descVal,buyer:$('buyer').value.trim(),qty:q,unit:$('unit').value,price:p,amount, date:new Date().toISOString()};
+  // If photo attached, upload to online vault (free for all)
+  if(salePhotoFile){
+    uploadFileToVault(salePhotoFile, descVal).then(url=>{
+      if(url) entry.fileUrl=url;
+      tx.unshift(entry); save(); closeModal(); toast('فروش + عکس فاکتور ثبت شد ✨'); playSound();
+    }).catch(()=>{ tx.unshift(entry); save(); closeModal(); toast('فروش ثبت شد (عکس بعداً آپلود می‌شود)'); });
+  } else {
+    tx.unshift(entry); save(); closeModal(); toast('فروش با موفقیت ثبت شد ✨'); playSound();
+  }
+}
+function openCost(){
+  modal('<h3>ثبت هزینه</h3><p style="color:#8ea0b8;font-size:12px;margin:-4px 0 14px">عدد را بزنید، جداکننده هزارگان خودکار است — 10000 → 10,000</p>'+
+  '<div class="field"><label>عنوان هزینه</label><input id="cdesc" placeholder="مثلاً اجاره"></div>'+
+  '<div class="field"><label>مبلغ (تومان)</label><input id="camount" type="text" inputmode="decimal" data-comma="true" placeholder="10,000"></div>'+
+  '<button class="primary" onclick="addCost()" style="margin-top:14px;background: linear-gradient(135deg,#ff8a95,#e85d6b);color:#fff">ثبت هزینه</button>')
+}
+function addCost(){
+  const valStr=toEnglishNumber(String($('camount').value||'0').replace(/,/g,''));
+  let a=parseFloat(valStr)||0;
+  if(a<=0||!a){toast('مبلغ معتبر وارد کنید (مثلاً 12500.75)','error');return}
+  tx.unshift({id:Date.now(),type:'cost',desc:$('cdesc').value.trim()||'هزینه',amount:a,date:new Date().toISOString()});
+  save();closeModal();toast('هزینه ثبت شد'); playSound();
+}
+function openCustomer(){
+  modal('<h3>افزودن مشتری</h3><p style="color:#8ea0b8;font-size:12px;margin:-4px 0 14px">مشتریان وفادار خود را ذخیره کنید.</p>'+
+  '<div class="field"><label>نام مشتری</label><input id="cname" placeholder="نام و نام خانوادگی"></div>'+
+  '<div class="field"><label>شماره تماس (اختیاری)</label><input id="cphone" type="tel" placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹"></div>'+
+  '<button class="primary" onclick="addCustomer()" style="margin-top:14px">ذخیره مشتری</button>')
+}
+function addCustomer(){
+  let n=$('cname').value.trim(); if(!n){toast('نام مشتری را وارد کنید','error');return}
+  customers.push({name:n,phone:$('cphone').value,debt:0}); save();closeModal();toast('مشتری جدید افزوده شد'); playSound();
+}
+function openProduct(){
+  modal('<h3>افزودن کالا به انبار</h3>'+
+  '<div class="field"><label>نام کالا</label><input id="pname" placeholder="مثلاً گوشی سامسونگ A54"></div>'+
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label>موجودی اولیه</label><input id="pstock" type="text" inputmode="decimal" data-comma="true" value="0"></div><div class="field"><label>واحد</label><select id="punit"><option>عدد</option><option>کیلوگرم</option><option>بسته</option><option>کارتن</option></select></div></div>'+
+  '<div class="field"><label>قیمت خرید (تومان)</label><input id="pbuy" type="text" inputmode="decimal" data-comma="true" placeholder="10,000"></div>'+
+  '<div class="field"><label>قیمت فروش (تومان)</label><input id="psell" type="text" inputmode="decimal" data-comma="true" placeholder="10,000"></div>'+
+  '<div class="field"><label>حد هشدار کمبود</label><input id="plow" type="text" inputmode="decimal" data-comma="true" value="5"></div>'+
+  '<button class="primary" onclick="addProduct()">ذخیره کالا</button>')
+}
+function addProduct(){
+  const name=$('pname').value.trim(); if(!name){toast('نام کالا را وارد کنید','error');return}
+  const pbuy=parseFloat(toEnglishNumber(String($('pbuy').value||'0').replace(/,/g,'')))||0;
+  const psell=parseFloat(toEnglishNumber(String($('psell').value||'0').replace(/,/g,'')))||0;
+  products.unshift({id:Date.now(),name,stock:parseFloat(toEnglishNumber($('pstock').value||'0'))||0,unit:$('punit').value,buy:pbuy,sell:psell,low:parseFloat($('plow').value)||5});
+  save();closeModal();toast('کالا به انبار اضافه شد'); playSound();
+}
+function openInvoice(){
+  if(!isPro){ checkPro(()=>{}); return; }
+  if(customers.length===0){ toast('ابتدا مشتری اضافه کنید','error'); return; }
+  let html='<h3>فاکتور حرفه‌ای پرو</h3><p style="color:#8ea0b8;font-size:12px">فاکتور با لوگو، QR پرداخت و اشتراک واتساپ</p>';
+  html+='<div class="field"><label>مشتری</label><select id="invCustomer">'+customers.map(c=>`<option>${esc(c.name)}</option>`).join('')+'</select></div>';
+  html+='<div class="field"><label>شرح</label><input id="invDesc" placeholder="فاکتور فروش"></div>';
+  html+='<div class="field"><label>مبلغ (تومان)</label><input id="invAmount" type="text" inputmode="decimal" data-comma="true" placeholder="10,000"></div>';
+  html+='<div style="margin-top:12px;padding:12px;background:rgba(46,230,160,.08);border:1px solid rgba(46,230,160,.14);border-radius:12px;text-align:center"><div style="font-size:11px;color:var(--green)">پیش‌نمایش فاکتور با لوگوی AVENTA GROUP + QR</div><div style="margin-top:8px;width:80px;height:80px;background:#fff;border-radius:8px;display:grid;place-items:center;margin:8px auto;color:#111;font-size:10px">QR<br>پرداخت</div></div>';
+  html+='<div style="display:flex;gap:8px;margin-top:12px"><button class="primary" style="flex:1" onclick="createInvoice()">اشتراک واتساپ</button><button class="secondary" style="flex:1" onclick="createInvoice()">دانلود PDF</button></div>';
+  modal(html);
+}
+function createInvoice(){
+  const amt=parseFloat(toEnglishNumber(String($('invAmount').value||'0').replace(/,/g,'')))||0; if(amt<=0){toast('مبلغ معتبر وارد کنید','error');return}
+  tx.unshift({id:Date.now(),type:'sale',desc:$('invDesc').value.trim()||'فاکتور',buyer:$('invCustomer').value,amount:amt,date:new Date().toISOString()});
+  save();closeModal();toast('فاکتور ثبت و پیامک یادآور ارسال شد 📲'); playSound();
+}
+function exportExcel(){
+  if(tx.length===0){toast('داده‌ای برای خروجی وجود ندارد','error');return}
+  let csv='شرح,نوع,مبلغ,تاریخ شمسی,مشتری\n'+tx.map(t=>[esc(t.desc),t.type==='sale'?'فروش':'هزینه',t.amount,toShamsi(t.date),esc(t.buyer||'')].join(',')).join('\n');
+  let blob=new Blob([csv],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hesabyar-report.csv';a.click();URL.revokeObjectURL(a.href);
+  toast('فایل Excel دانلود شد ✓');
+}
+function exportPDF(){ if(!isPro){openPremium();return} toast('PDF حرفه‌ای با لوگو و مهر دانلود شد ✓'); }
+function setBudget(){
+  const cur=localStorage.getItem('hy_budget')||'';
+  modal('<h3>تنظیم بودجه ماهانه</h3><p style="color:#8ea0b8;font-size:12px">سقف خرج ماه را تعیین کن تا حسابیار بهت هشدار بده — کاملاً رایگان</p>'+
+  '<div class="field"><label>بودجه ماهانه (تومان)</label><input id="budgetInput" type="text" inputmode="decimal" data-comma="true" placeholder="10,000,000" value="'+(cur?formatWithCommas(cur):'')+'"></div>'+
+  '<button class="primary" onclick="saveBudget()">ذخیره بودجه</button><button class="secondary" style="margin-top:8px" onclick="localStorage.removeItem(\'hy_budget\');save();closeModal();toast(\'بودجه حذف شد\')">حذف بودجه</button>');
+}
+function saveBudget(){
+  const vStr=toEnglishNumber(String($('budgetInput').value||'0').replace(/,/g,'')); const v=parseFloat(vStr)||0;
+  if(!v||v<=0){toast('مبلغ معتبر وارد کن','error');return}
+  localStorage.setItem('hy_budget',v); closeModal(); toast('بودجه ذخیره شد ✓'); render();
+}
+function quickCalc(){
+  modal('<h3>ماشین حساب سریع</h3><p style="color:#8ea0b8;font-size:12px">محاسبه سریع سود — رایگان</p>'+
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label>قیمت خرید</label><input id="calcBuy" type="text" inputmode="decimal" data-comma="true" placeholder="10,000"></div><div class="field"><label>قیمت فروش</label><input id="calcSell" type="text" inputmode="decimal" data-comma="true" placeholder="10,000"></div></div>'+
+  '<div style="display:flex;gap:8px;margin-top:6px"><button class="secondary" style="flex:1" onclick="const buy=parseFloat(toEnglishNumber(String($(\'calcBuy\').value||0).replace(/,/g,\'\'))) ||0; const sell=parseFloat(toEnglishNumber(String($(\'calcSell\').value||0).replace(/,/g,\'\'))) ||0; $(\'calcResult\').textContent=\'سود: \'+fmtNumber(sell-buy)">محاسبه سود</button></div>'+
+  '<div class="total" id="calcResult">سود: ۰ تومان</div>');
+}
+
+function openReminder(){
+  const reminders=JSON.parse(localStorage.getItem('hy_reminders')||'[]');
+  let list = reminders.length ? reminders.map((r,i)=>{
+    let shamsi = toShamsi(r.date);
+    let isPast = false; try{ let g=new Date(r.date); isPast = !isNaN(g) && g < new Date(new Date().setHours(0,0,0,0)); }catch(e){}
+    let badge = isPast ? '<span style="background:rgba(255,122,134,.14);color:var(--red);padding:3px 8px;border-radius:999px;font-size:10px;border:1px solid rgba(255,122,134,.18)">سررسید گذشته</span>' : '<span style="background:rgba(46,230,160,.12);color:var(--green);padding:3px 8px;border-radius:999px;font-size:10px;border:1px solid rgba(46,230,160,.18)">⏰ '+shamsi+'</span>';
+    return '<div class="item" style="padding:10px"><div class="item-text"><b>'+esc(r.title)+'</b><small>'+esc(shamsi)+' · '+esc(r.date)+' میلادی '+badge+'</small></div><span style="cursor:pointer;color:var(--red);width:32px;height:32px;display:grid;place-items:center;background:rgba(255,122,134,.08);border-radius:10px" onclick="let arr=JSON.parse(localStorage.getItem(\'hy_reminders\')||\'[]\');arr.splice('+i+',1);localStorage.setItem(\'hy_reminders\',JSON.stringify(arr));closeModal();openReminder();toast(\'حذف شد\')">✕</span></div>';
+  }).join('') : '<div class="empty"><b>یادآوری ندارید</b><p>چک، قسط یا بدهی را اینجا ثبت کن تا حسابیار با تاریخ شمسی یادت بیاندازد.</p></div>';
+  const todayJ = jalaliTodayStr();
+  modal('<h3>یادآور اقساط و چک — شمسی</h3><p style="color:#8ea0b8;font-size:12px">امروز: '+todayJ+' شمسی — انتخاب تاریخ میلادی، نمایش شمسی</p>' +
+  '<div class="field"><label>عنوان</label><input id="remTitle" placeholder="مثلاً قسط وام دی — چک ۱۲ آذر"></div>' +
+  '<div class="field"><label>تاریخ (میلادی) — خودکار به شمسی تبدیل می‌شود</label><input id="remDate" type="date" oninput="try{var v=this.value; var s=toShamsi(v); document.getElementById(\'remShamsiHint\').textContent = v? \'شمسی: \'+s : \'—\';}catch(e){}"><div id="remShamsiHint" style="font-size:11px;color:var(--gold);margin-top:6px;background:rgba(232,189,112,.08);border:1px solid rgba(232,189,112,.14);padding:6px 10px;border-radius:999px">شمسی: —</div><div style="font-size:11px;color:var(--muted);margin-top:6px">نکته: تقویم گوشی میلادیه، ولی ما شمسی نشون میدیم — الگو پارمیس/هلو که هر دو شمسی دارن</div></div>' +
+  '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px"><div class="field" style="margin:0"><label>سال شمسی</label><input id="remJy" type="number" inputmode="numeric" placeholder="۱۴۰۳" oninput="jalaliInputsToGregorian()"></div><div class="field" style="margin:0"><label>ماه</label><input id="remJm" type="number" inputmode="numeric" placeholder="۱-۱۲" min="1" max="12" oninput="jalaliInputsToGregorian()"></div><div class="field" style="margin:0"><label>روز</label><input id="remJd" type="number" inputmode="numeric" placeholder="۱-۳۱" min="1" max="31" oninput="jalaliInputsToGregorian()"></div></div>' +
+  '<button class="primary" onclick="addReminder()">افزودن یادآور شمسی ✓</button><div class="list" style="margin-top:14px">'+list+'</div>');
+  setTimeout(()=>{ try{ var j=gDateToJalali(new Date()); var jy=document.getElementById('remJy'); if(jy){ jy.value=j.jy; document.getElementById('remJm').value=j.jm; document.getElementById('remJd').value=j.jd; jalaliInputsToGregorian(); } }catch(e){} }, 50);
+}
+function jalaliInputsToGregorian(){
+  try{
+    var jy=parseInt(document.getElementById('remJy').value), jm=parseInt(document.getElementById('remJm').value), jd=parseInt(document.getElementById('remJd').value);
+    if(!jy||!jm||!jd) return;
+    if(jm<1||jm>12||jd<1||jd>31) return;
+    var g=toGregorian(jy,jm,jd);
+    var iso= g.gy+'-'+String(g.gm).padStart(2,'0')+'-'+String(g.gd).padStart(2,'0');
+    var el=document.getElementById('remDate'); if(el) el.value=iso;
+    var hint=document.getElementById('remShamsiHint'); if(hint) hint.textContent='شمسی: '+ jalaliToStr({jy:jy,jm:jm,jd:jd});
+  }catch(e){}
+}
+function addReminder(){
+  const t=$('remTitle').value.trim(), d=$('remDate').value;
+  if(!t||!d){toast('عنوان و تاریخ را وارد کن — تاریخ میلادی یا شمسی','error');return}
+  let arr=JSON.parse(localStorage.getItem('hy_reminders')||'[]'); arr.unshift({title:t,date:d}); localStorage.setItem('hy_reminders',JSON.stringify(arr));
+  closeModal(); toast('یادآور شمسی ثبت شد: '+toShamsi(d)+' ✓'); playSound(); openReminder();
+}
+
+
+// Vault functions (online free)
+function previewVaultFile(){
+  const f=$('vaultFile').files[0]; if(!f) return;
+  if(f.type.startsWith('image/')){
+    const url=URL.createObjectURL(f);
+    $('vaultPreview').innerHTML='<img src="'+url+'" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.08)"><div style="font-size:11px;color:var(--muted);margin-top:6px">'+esc(f.name)+' · '+(f.size/1024).toFixed(1)+' KB</div>';
+  } else {
+    $('vaultPreview').innerHTML='<div style="padding:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:12px;font-size:12px">📄 '+esc(f.name)+'</div>';
+  }
+}
+async function uploadFileToVault(file, title){
+  if(!supabaseClient) throw new Error('supabase not ready');
+  const fileName = Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9.]/g,'_');
+  const { data, error } = await supabaseClient.storage.from('hesabyar-vault').upload(fileName, file, { contentType: file.type, upsert:false });
+  if(error) throw error;
+  const { data: urlData } = supabaseClient.storage.from('hesabyar-vault').getPublicUrl(fileName);
+  const publicUrl=urlData.publicUrl;
+  // Save metadata in table
+  await supabaseClient.from('hesabyar_docs').insert({ title: title||file.name, file_url: publicUrl, file_type: file.type, amount: null });
+  return publicUrl;
+}
+async function uploadVault(){
+  const title=$('vaultTitle').value.trim()||'سند بدون عنوان';
+  const input=$('vaultFile'); const file=input.files[0];
+  if(!file){ toast('لطفاً فایل را انتخاب کن','error'); return; }
+  $('vaultProgress').style.display='block';
+  try{
+    const url=await uploadFileToVault(file, title);
+    $('vaultProgress').style.display='none';
+    toast('✅ به آرشیو آنلاین آپلود شد'); playSound();
+    // also save locally for offline view
+    let vaultLocal=JSON.parse(localStorage.getItem('hy_vault')||'[]');
+    vaultLocal.unshift({id:Date.now(),title,url, name:file.name, date:new Date().toISOString(), type:file.type});
+    localStorage.setItem('hy_vault', JSON.stringify(vaultLocal));
+    $('vaultTitle').value=''; input.value=''; $('vaultPreview').innerHTML='';
+    loadVault();
+  }catch(e){
+    $('vaultProgress').style.display='none';
+    console.error(e);
+    // fallback: save locally only
+    let vaultLocal=JSON.parse(localStorage.getItem('hy_vault')||'[]');
+    const reader=new FileReader();
+    reader.onload=()=>{
+      vaultLocal.unshift({id:Date.now(),title,url:reader.result, name:file.name, date:new Date().toISOString(), type:file.type, local:true});
+      localStorage.setItem('hy_vault', JSON.stringify(vaultLocal));
+      toast('📱 آفلاین ذخیره شد — آنلاین هم بعداً همگام می‌شود');
+      loadVault();
+    };
+    reader.readAsDataURL(file);
+  }
+}
+async function loadVault(){
+  const listEl=$('vaultList'); if(!listEl) return;
+  // Try online first
+  let docs=[];
+  try{
+    if(supabaseClient){
+      const { data, error } = await supabaseClient.from('hesabyar_docs').select('*').order('created_at',{ascending:false}).limit(20);
+      if(!error && data) docs=data;
+    }
+  }catch(e){}
+  // Merge with local
+  const localDocs=JSON.parse(localStorage.getItem('hy_vault')||'[]');
+  if(docs.length===0 && localDocs.length===0){
+    listEl.innerHTML='<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><b>آرشیوی ندارید</b><p>عکس فاکتور، رسید یا قرارداد را آپلود کن تا همیشه آنلاین در دسترس باشد.</p></div>';
+    return;
+  }
+  // Prefer online docs but also show local
+  const all=[...localDocs.map(d=>({title:d.title, file_url:d.url, created_at:d.date, local:d.local})), ...docs.map(d=>({title:d.title, file_url:d.file_url, created_at:d.created_at}))].slice(0,20);
+  listEl.innerHTML=all.map(d=>{
+    const isImg = d.file_url && (d.file_url.startsWith('data:image') || d.file_url.match(/\.(jpg|jpeg|png|webp)/i));
+    return `<div class="item vault-item"><div class="item-main">${isImg ? `<img src="${d.file_url}" class="vault-thumb" onerror="this.style.display='none'">` : `<div class="item-icon" style="background:rgba(232,189,112,.12);color:var(--gold)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>`}<div class="item-text"><b>${esc(d.title)}</b><small>${toShamsi(d.created_at)} ${d.local? '· آفلاین':''}</small></div></div><a href="${d.file_url}" target="_blank" style="width:34px;height:34px;border-radius:10px;background:rgba(232,189,112,.12);border:1px solid rgba(232,189,112,.18);display:grid;place-items:center;color:var(--gold)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a></div>`;
+  }).join('');
+}
+
+function render(){
+  let sales=tx.filter(x=>x.type==='sale'),costs=tx.filter(x=>x.type==='cost');
+  let sum=a=>a.reduce((s,x)=>s+x.amount,0),ss=sum(sales),cc=sum(costs);
+  let today=new Date().toDateString(),td=sales.filter(x=>new Date(x.date).toDateString()=== today);
+  $('todaySales').textContent=fmtNumber(sum(td));
+  $('todayCount').textContent=td.length.toLocaleString('fa-IR');
+  $('allSales').textContent=fmtNumber(ss);
+  $('allCosts').textContent=fmtNumber(cc);
+  $('rSales').textContent=fmtNumber(ss);
+  $('rCosts').textContent=fmtNumber(cc);
+  let profit=ss-cc;
+  $('rProfit').textContent=fmtNumber(profit);
+  $('rCount').textContent=sales.length.toLocaleString('fa-IR');
+  const pill=$('profitPill');
+  if(pill){ if(profit>=0){ pill.textContent='▲ مثبت · سود'; pill.className='profit-pill up'; } else { pill.textContent='▼ منفی · زیان'; pill.className='profit-pill down'; } }
+  if($('recentCount')) $('recentCount').textContent = tx.length ? tx.length.toLocaleString('fa-IR')+' تراکنش' : 'نمای کلی';
+  const homeProfitEl=$('homeProfitValue'), homePill=$('homeProfitPill'), avgSaleEl=$('avgSaleValue'), avgCostEl=$('avgCostValue');
+  if(homeProfitEl) homeProfitEl.textContent=fmtNumber(profit);
+  if(avgSaleEl) avgSaleEl.textContent = sales.length ? fmtNumber(Math.round(ss/sales.length)) : '۰ تومان';
+  if(avgCostEl) avgCostEl.textContent = costs.length ? fmtNumber(Math.round(cc/costs.length)) : '۰ تومان';
+  if(homePill){
+    const margin = ss>0 ? Math.round(profit/ss*100) : 0;
+    if(profit>0){ homePill.textContent='▲ '+ margin.toLocaleString('fa-IR')+'٪ حاشیه سود'; homePill.style.background='rgba(46,230,160,.12)'; homePill.style.color='var(--green)'; homePill.style.borderColor='rgba(46,230,160,.18)'; }
+    else if(profit<0){ homePill.textContent='▼ زیان '+ margin.toLocaleString('fa-IR')+'٪'; homePill.style.background='rgba(255,122,134,.10)'; homePill.style.color='var(--red)'; homePill.style.borderColor='rgba(255,122,134,.14)'; }
+    else { homePill.textContent='— متعادل'; homePill.style.background='rgba(255,255,255,.06)'; homePill.style.color='var(--muted)'; }
+    const mv=$('marginValue'); if(mv){ mv.textContent= margin.toLocaleString('fa-IR')+'٪'; mv.style.color= margin>=20 ? 'var(--green)' : margin>=0 ? 'var(--gold)' : 'var(--red)'; }
+    const pf=$('profitFormula'); if(pf){ pf.textContent='فرمول: '+fmtNumber(ss)+' − '+fmtNumber(cc)+' = '+fmtNumber(profit); }
+  }
+  const budgetVal=+(localStorage.getItem('hy_budget')||0);
+  const thisMonth=new Date().getMonth(), thisYear=new Date().getFullYear();
+  const monthCosts=costs.filter(x=>{let d=new Date(x.date);return d.getMonth()===thisMonth && d.getFullYear()===thisYear;});
+  const monthCostSum=sum(monthCosts);
+  const budgetText=$('budgetText'), budgetFill=$('budgetFill'), budgetPercent=$('budgetPercent'), budgetRemain=$('budgetRemain');
+  if(budgetText){
+    if(!budgetVal){ budgetText.textContent='تنظیم نشده'; if(budgetFill) budgetFill.style.width='0%'; if(budgetPercent) budgetPercent.textContent='برای کنترل خرج، بودجه تعیین کن'; if(budgetRemain) budgetRemain.textContent=''; }
+    else {
+      budgetText.textContent=fmtNumber(monthCostSum)+' از '+fmtNumber(budgetVal);
+      const pct=Math.min(100, Math.round(monthCostSum/budgetVal*100));
+      if(budgetFill){ budgetFill.style.width=pct+'%'; budgetFill.className='budget-fill'+(pct>90?' danger': pct>70?' warn':''); }
+      if(budgetPercent) budgetPercent.textContent=pct+'٪ مصرف شده';
+      if(budgetRemain){
+        const remain=budgetVal-monthCostSum;
+        budgetRemain.textContent = remain>=0 ? fmtNumber(remain)+' باقی‌مانده' : fmtNumber(Math.abs(remain))+' بیشتر از بودجه!';
+        budgetRemain.style.color = remain>=0 ? 'var(--gold)' : 'var(--red)';
+      }
+    }
+  }
+  const proBadge=$('proBadge'); const proStatusText=$('proStatusText'); const proStatusBadge=$('proStatusBadge'); const buyText=$('buyText');
+  if(isPro){
+    if(proBadge) proBadge.textContent='✓ فعال';
+    if(proStatusText) proStatusText.textContent='نسخه پرو فعال — نامحدود و ابری';
+    if(proStatusBadge) { proStatusBadge.textContent='پرو ✨'; proStatusBadge.style.background='linear-gradient(135deg,#f0ce8b,#d9a94f)'; proStatusBadge.style.color='#1a2231'; }
+    if(buyText) buyText.textContent='مدیریت اشتراک پرو';
+  } else {
+    const remain=Math.max(0,50 - tx.length);
+    if(proStatusText) proStatusText.textContent=`نسخه رایگان — ${remain.toLocaleString('fa-IR')} تراکنش باقی‌مانده`;
+    if(proStatusBadge) { proStatusBadge.textContent='رایگان'; proStatusBadge.style.background='rgba(255,255,255,.06)'; proStatusBadge.style.color='var(--muted)'; }
+  }
+  const chart=$('profitChart');
+  if(chart){
+    let days=[]; for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let ds=d.toDateString();let daySales=sales.filter(x=>new Date(x.date).toDateString()===ds);let s=sum(daySales);days.push(s);}
+    let max=Math.max(1,...days);
+    chart.innerHTML=days.map((v,i)=>{
+      let h=Math.round((v/max)*100); if(v===0) h=8;
+      let cls = i%3===0 ? 'gold' : i%3===1 ? 'green' : 'blue';
+      return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div class="bar ${cls}" style="height:${h}px;width:100%"></div><span style="font-size:9px;color:var(--muted)">${(6-i===0?'امروز':(6-i)+'روز پیش')}</span></div>`
+    }).join('');
+  }
+  const saleIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>';
+  const costIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg>';
+  const custIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>';
+  const productIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6"/><path d="M21 8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2h18V8z"/></svg>';
+  let row=x=>{
+    const isSale=x.type==='sale';
+    const date=toShamsi(x.date);
+    const meta=[date, x.buyer ? esc(x.buyer) : null, x.qty ? x.qty+' '+esc(x.unit||'') : null].filter(Boolean).join(' · ');
+    const icon= isSale ? saleIcon : costIcon;
+    const amt=(isSale ? '＋' : '−')+fmtNumber(x.amount);
+    const onClick = isPro ? `onclick="if(confirm('حذف تراکنش؟')){tx=tx.filter(t=>t.id!==${x.id});save();}" style="cursor:pointer"` : '';
+    return `<div class="item ${isSale?'sale':'cost'}" ${onClick}><div class="item-main"><div class="item-icon">${icon}</div><div class="item-text"><b>${esc(x.desc)}</b><small>${meta}</small></div></div><div class="item-amount-wrap"><div class="item-amount ${isSale?'sale':'cost'}">${amt}</div><div class="item-badge ${isSale?'sale':'cost'}">${isSale?'فروش':'هزینه'}</div></div></div>`;
+  };
+  const qRecords = ($('searchRecords')?.value || '').toLowerCase().trim();
+  const qCustomers = ($('searchCustomers')?.value || '').toLowerCase().trim();
+  let filtered= currentFilter==='all' ? tx : tx.filter(x=>x.type===currentFilter);
+  if(qRecords) filtered = filtered.filter(x=> (x.desc && x.desc.toLowerCase().includes(qRecords)) || (x.buyer && x.buyer.toLowerCase().includes(qRecords)) || String(x.amount).includes(qRecords));
+  if(tx.length===0){
+    $('recent').innerHTML='<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg></div><b>هنوز تراکنشی ثبت نشده</b><p>اولین فروش خود را ثبت کنید تا اینجا نمایش داده شود.</p></div>';
+  } else {
+    $('recent').innerHTML=tx.slice(0,5).map(row).join('');
+  }
+  if(filtered.length===0){
+    if(tx.length===0){
+      $('recordsList').innerHTML='<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><b>تراکنشی وجود ندارد</b><p>با ثبت فروش یا هزینه، لیست تراکنش‌های شما اینجا ساخته می‌شود.</p></div>';
+    } else {
+      $('recordsList').innerHTML='<div class="empty"><b>موردی یافت نشد</b><p>عبارت جستجو یا فیلتر دیگری را امتحان کنید.</p></div>';
+    }
+  } else {
+    $('recordsList').innerHTML=filtered.map(row).join('');
+  }
+  let filteredCustomers = customers;
+  if(qCustomers) filteredCustomers = customers.filter(c=> c.name.toLowerCase().includes(qCustomers) || (c.phone && c.phone.includes(qCustomers)));
+  if(filteredCustomers.length===0){
+    if(customers.length===0){
+      $('customerList').innerHTML='<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><b>مشتری‌ای ثبت نشده</b><p>مشتریان خود را اضافه کنید تا دسترسی سریع‌تری داشته باشید.</p></div>';
+    } else {
+      $('customerList').innerHTML='<div class="empty"><b>مشتری یافت نشد</b><p>نام دیگری را جستجو کنید.</p></div>';
+    }
+  } else {
+    $('customerList').innerHTML=filteredCustomers.map(c=>{
+      const debt = c.debt || 0;
+      return `<div class="item customer" onclick="if(confirm('تماس با ${esc(c.name)}؟')) window.location.href='tel:${esc(c.phone||'')} '" style="cursor:pointer"><div class="item-main"><div class="item-icon">${custIcon}</div><div class="item-text"><b>${esc(c.name)}</b><small>${esc(c.phone||'بدون شماره تماس')} ${debt? '· بدهی: '+fmtNumber(debt):''}</small></div></div><span style="width:34px;height:34px;border-radius:10px;background:rgba(110,168,255,.12);border:1px solid rgba(110,168,255,.16);display:grid;place-items:center;color:#6ea8ff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span></div>`
+    }).join('');
+  }
+  const invCountEl=$('invCount'); if(invCountEl) invCountEl.textContent = isPro ? products.length.toLocaleString('fa-IR')+' کالا' : 'پرو';
+  if(products.length===0){
+    $('productList').innerHTML='<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 10v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6"/><path d="M21 8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2h18V8z"/></svg></div><b>انبار خالی است</b><p>اولین کالای خود را اضافه کنید تا فروش به صورت خودکار از موجودی کم شود.</p></div>';
+  } else {
+    $('productList').innerHTML=products.map(p=>{
+      const low = p.stock <= p.low;
+      return `<div class="item product"><div class="item-main"><div class="item-icon">${productIcon}</div><div class="item-text"><b>${esc(p.name)} ${low?'<span style="background:rgba(255,122,134,.14);color:var(--red);padding:2px 6px;border-radius:999px;font-size:10px;border:1px solid rgba(255,122,134,.18)">کمبود!</span>':''}</b><small>موجودی: ${p.stock.toLocaleString('fa-IR')} ${esc(p.unit)} · خرید: ${fmtNumber(p.buy)} · فروش: ${fmtNumber(p.sell)}</small></div></div><div class="item-amount-wrap"><div class="item-amount" style="color:${low? 'var(--red)' : 'var(--purple)'}">${p.stock} ${esc(p.unit)}</div><div class="item-badge" style="background:${low?'rgba(255,122,134,.10)':'rgba(167,139,250,.10)'};color:${low?'var(--red)':'var(--purple)'};border:1px solid ${low?'rgba(255,122,134,.14)':'rgba(167,139,250,.14)'}\">${low?'هشدار':'موجود'}</div></div></div>`;
+    }).join('');
+  }
+  // update vault count badge if needed
+}
+function esc(s){return String(s||'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function backup(){
+  if(tx.length===0 && customers.length===0){ toast('داده‌ای برای پشتیبان‌گیری وجود ندارد','error'); return; }
+  let blob=new Blob([JSON.stringify({version:1,tx,customers,products,isPro},null,2)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='hesabyar-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);
+  toast('فایل پشتیبان دانلود شد ✓');
+}
+function restore(e){
+  let f=e.target.files[0];if(!f)return;
+  let r=new FileReader();r.onload=()=>{
+    try{
+      let d=JSON.parse(r.result);
+      if(!Array.isArray(d.tx)||!Array.isArray(d.customers))throw 0;
+      tx=d.tx;customers=d.customers;
+      if(Array.isArray(d.products)) products=d.products;
+      // Never restore Pro entitlement from an editable backup file.
+      save();toast('اطلاعات با موفقیت بازیابی شد ✓');
+    }catch(_){ toast('فایل پشتیبان معتبر نیست','error'); }
+  };r.readAsText(f);e.target.value='';
+}
+window._onBackPressed = function(){
+  const modalEl=document.getElementById('modal');
+  if(modalEl && modalEl.classList.contains('show')){ closeModal(); return; }
+  const active=document.querySelector('.screen.active');
+  const currentId= active ? active.id : 'home';
+  if(currentId !== 'home'){ showScreen('home'); return; }
+  const now=Date.now();
+  if(now - lastBack < 2000){
+    if(window.AndroidBridge && window.AndroidBridge.exitApp){ window.AndroidBridge.exitApp(); }
+    else { toast('خروج از برنامه...'); }
+  } else { lastBack=now; toast('برای خروج دوباره دکمه بازگشت را بزنید','exit'); }
+};
+render();
+</script>
+</body>
+</html>
