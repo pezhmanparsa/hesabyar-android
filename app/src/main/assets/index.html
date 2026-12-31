@@ -84,6 +84,23 @@ function jalaliTodayStr(){ return toShamsi(new Date()); }
 [data-theme="light"] .stat, [data-theme="light"] .item, [data-theme="light"] .panel, [data-theme="light"] .action, [data-theme="light"] .profit-mid, [data-theme="light"] .avg-card{border-color:#e2e8f0;box-shadow:0 4px 12px rgba(0,0,0,.06)}
 [data-theme="light"] .nav{background: rgba(255,255,255,.92);border-top-color:#e2e8f0}
 [data-theme="light"] .toast{background: rgba(255,255,255,.95);color:#0d1424;border-color:#e2e8f0}
+/* Light theme - comprehensive visibility fix */
+[data-theme="light"] .profit-mid{background: #ffffff !important; border-color:#e2e8f0 !important}
+[data-theme="light"] .profit-mid #homeProfitValue{color:#0f172a !important; text-shadow:none !important}
+[data-theme="light"] .profit-mid #profitFormula{color:#475569 !important; background:#f1f5f9 !important; border-color:#e2e8f0 !important}
+[data-theme="light"] .profit-mid #profitMarginDef{background:#f8fafc !important; border-color:#e2e8f0 !important; color:#334155 !important}
+[data-theme="light"] .profit-mid b, [data-theme="light"] .avg-card b, [data-theme="light"] .budget-card b{color:#0f172a !important}
+[data-theme="light"] .avg-card, [data-theme="light"] .budget-card, [data-theme="light"] .hello-card, [data-theme="light"] .accordion, [data-theme="light"] .settings-profile, [data-theme="light"] .settings-list, [data-theme="light"] .item, [data-theme="light"] .stat, [data-theme="light"] .panel, [data-theme="light"] .action, [data-theme="light"] .free-tool{background:#ffffff !important; border-color:#e2e8f0 !important; box-shadow:0 4px 12px rgba(0,0,0,.05) !important}
+[data-theme="light"] .hello-title, [data-theme="light"] .section-title h3, [data-theme="light"] .stat-label, [data-theme="light"] .stat-value, [data-theme="light"] .panel-title, [data-theme="light"] .accordion-title, [data-theme="light"] .settings-row-title, [data-theme="light"] .settings-profile-name, [data-theme="light"] .item-text b, [data-theme="light"] .action-label{color:#0f172a !important}
+[data-theme="light"] .hello-label, [data-theme="light"] .section-sub, [data-theme="light"] .panel-sub, [data-theme="light"] .accordion-sub, [data-theme="light"] .settings-row-sub, [data-theme="light"] .settings-profile-sub, [data-theme="light"] .item-text small, [data-theme="light"] .action-sub{color:#64748b !important}
+[data-theme="light"] #avgSaleValue{color:#0f172a !important}
+[data-theme="light"] .field input, [data-theme="light"] .field select, [data-theme="light"] .searchbar, [data-theme="light"] .settings-search{background:#ffffff !important; border-color:#cbd5e1 !important; color:#0f172a !important}
+[data-theme="light"] .field input::placeholder, [data-theme="light"] .searchbar input::placeholder{color:#94a3b8 !important}
+[data-theme="light"] .chip{background:#f1f5f9 !important; border-color:#e2e8f0 !important; color:#475569 !important}
+[data-theme="light"] .chip.active{background: linear-gradient(135deg,#f0ce8b,#d9a94f) !important; color:#1a2231 !important}
+[data-theme="light"] .hint{background:#f8fafc !important; border-color:#e2e8f0 !important; color:#475569 !important}
+[data-theme="light"] .nav button{color:#64748b !important}
+[data-theme="light"] .nav button.active{color:#d9a94f !important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{
@@ -300,17 +317,19 @@ button,input,select{font:inherit}
 .switch.on i{transform:translateX(-20px)}
 .vault-item{position:relative}
 .vault-thumb{width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid rgba(255,255,255,.08)}
-.accordion{border:1px solid rgba(255,255,255,.06);border-radius:14px;overflow:hidden;margin:10px 0;background: linear-gradient(180deg, var(--panel) 0%, #101b2f 100%);box-shadow:0 4px 12px rgba(0,0,0,.15)}
-.accordion-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;user-select:none;transition:.18s}
+.accordion{border:1px solid rgba(255,255,255,.06);border-radius:14px;overflow:hidden;margin:10px 0;background: linear-gradient(180deg, var(--panel) 0%, #101b2f 100%);box-shadow:0 4px 12px rgba(0,0,0,.15);contain: layout paint; will-change: transform}
+.accordion-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;user-select:none;transition:background .15s ease; -webkit-tap-highlight-color:transparent}
 .accordion-header:active{background:rgba(255,255,255,.04)}
-.accordion-header-left{display:flex;align-items:center;gap:12px}
+.accordion-header-left{display:flex;align-items:center;gap:12px;min-width:0}
 .accordion-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex-shrink:0}
 .accordion-title{font-size:13px;font-weight:800;color:#fff}
-.accordion-sub{font-size:11px;color:var(--muted);margin-top:2px}
-.accordion-chevron{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);display:grid;place-items:center;transition:transform .22s ease;color:var(--muted)}
+.accordion-sub{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.accordion-chevron{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);display:grid;place-items:center;transition:transform .22s cubic-bezier(.2,.8,.2,1), background .2s ease;color:var(--muted);flex-shrink:0}
 .accordion.open .accordion-chevron{transform:rotate(180deg);background:rgba(232,189,112,.12);color:var(--gold);border-color:rgba(232,189,112,.18)}
-.accordion-content{max-height:0;overflow:hidden;transition:max-height .28s ease, padding .22s ease;padding:0 16px}
-.accordion.open .accordion-content{max-height:1200px;padding:0 16px 16px;border-top:1px solid rgba(255,255,255,.06);margin-top:4px;padding-top:12px}
+.accordion-content{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1);padding:0 16px;will-change:grid-template-rows}
+.accordion-content-inner{overflow:hidden;min-height:0;opacity:0;transition:opacity .2s ease}
+.accordion.open .accordion-content{grid-template-rows:1fr;padding:0 16px 16px;border-top:1px solid rgba(255,255,255,.06);margin-top:4px;padding-top:12px}
+.accordion.open .accordion-content-inner{opacity:1}
 /* === Settings v2 — inspired by iOS + Material + Parmis/Holoo === */
 .settings-search{display:flex;align-items:center;gap:10px;background: linear-gradient(180deg,#0f192a,#0e1728);border:1.5px solid var(--line);border-radius:13px;padding:11px 14px;margin:12px 0}
 .settings-search svg{width:18px;height:18px;color:var(--muted);flex-shrink:0}
@@ -369,15 +388,17 @@ button,input,select{font:inherit}
       <div class="stat stat-blue"><div class="stat-head"><div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg></div><span class="stat-trend">24h</span></div><div class="stat-label">تعداد تراکنش‌ها</div><div class="stat-value" id="todayCount">۰</div><div class="stat-bar blue"><i></i></div></div>
       <div class="stat stat-gold"><div class="stat-head"><div class="stat-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M20 12a2 2 0 0 0 2-2V8H6a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div><span class="stat-trend up">● کل</span></div><div class="stat-label">کل فروش ثبت‌شده</div><div class="stat-value gold" id="allSales">۰ تومان</div><div class="stat-bar gold"><i></i></div></div>
       <div class="stat stat-red"><div class="stat-head"><div class="stat-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14"/><path d="M19 12H5"/></svg></div><span class="stat-trend down">▼ هزینه</span></div><div class="stat-label">هزینه‌ها</div><div class="stat-value red" id="allCosts">۰ تومان</div><div class="stat-bar red"><i></i></div></div>
-      <div class="profit-mid" id="homeProfitCard">
+      <div class="profit-mid" id="homeProfitCard" style="padding:18px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-          <div style="display:flex;align-items:center;gap:10px"><div style="width:36px;height:36px;border-radius:11px;background: linear-gradient(135deg,#f0ce8b,#d9a94f);display:grid;place-items:center;color:#1a2231"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 8v8"/><path d="M8 12h8"/><circle cx="12" cy="12" r="9"/></svg></div><div><div style="font-size:12px;color:#c9b88a;font-weight:700">سود خالص شما</div><div style="font-size:11px;color:var(--muted);margin-top:2px">فروش منهای هزینه</div></div></div>
-          <span id="homeProfitPill" style="font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;background:rgba(46,230,160,.12);color:var(--green);border:1px solid rgba(46,230,160,.18)">▲ مثبت</span>
+          <div style="display:flex;align-items:center;gap:10px"><div style="width:40px;height:40px;border-radius:12px;background: linear-gradient(135deg,#f0ce8b,#d9a94f);display:grid;place-items:center;color:#1a2231;box-shadow:0 6px 16px rgba(232,189,112,.28)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 8v8"/><path d="M8 12h8"/><circle cx="12" cy="12" r="9"/></svg></div><div><div style="font-size:13px;color:#c9b88a;font-weight:800">سود خالص</div><div style="font-size:11px;color:var(--muted);margin-top:2px">کل فروش − کل هزینه</div></div></div>
+          <span id="homeProfitPill" style="font-size:11px;font-weight:800;padding:7px 12px;border-radius:999px;background:rgba(46,230,160,.12);color:var(--green);border:1px solid rgba(46,230,160,.18)">▲ مثبت</span>
         </div>
-        <div id="homeProfitValue" style="font-size:20px;font-weight:900;color:var(--gold);margin-top:12px">۰ تومان</div>
-        <div style="display:flex;gap:8px;margin-top:10px">
-          <div style="flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:8px 10px"><div style="font-size:10px;color:var(--muted)">میانگین هر فروش</div><div id="avgSaleValue" style="font-size:13px;font-weight:800;color:#fff;margin-top:4px">۰ تومان</div></div>
-          <div style="flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:8px 10px"><div style="font-size:10px;color:var(--muted)">میانگین هزینه</div><div id="avgCostValue" style="font-size:13px;font-weight:800;color:var(--red);margin-top:4px">۰ تومان</div></div>
+        <div id="homeProfitValue" style="font-size:28px;font-weight:900;color:var(--gold);margin-top:14px;letter-spacing:-.5px;line-height:1.1;text-shadow:0 2px 12px rgba(232,189,112,.18)">۰ تومان</div>
+        <div id="profitFormula" style="font-size:11px;color:#c9b88a;background:rgba(232,189,112,.08);border:1px solid rgba(232,189,112,.14);padding:7px 10px;border-radius:999px;margin-top:10px;display:inline-block">فرمول: کل فروش − کل هزینه = سود خالص</div>
+        <div id="profitMarginDef" style="font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.7;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);padding:10px 12px;border-radius:12px"><b style="color:#fff">حاشیه سود =</b> سود خالص ÷ کل فروش × ۱۰۰ <span id="marginValue" style="float:left;color:var(--green);font-weight:800">۰٪</span></div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <div style="flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:9px 10px"><div style="font-size:10px;color:var(--muted)">میانگین هر فروش</div><div id="avgSaleValue" style="font-size:13px;font-weight:800;color:#fff;margin-top:4px">۰ تومان</div></div>
+          <div style="flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:9px 10px"><div style="font-size:10px;color:var(--muted)">میانگین هزینه</div><div id="avgCostValue" style="font-size:13px;font-weight:800;color:var(--red);margin-top:4px">۰ تومان</div></div>
         </div>
       </div>
       <div class="avg-card" id="budgetCard">
@@ -501,20 +522,20 @@ button,input,select{font:inherit}
       <div class="accordion-header" onclick="toggleAcc('acc-pro')">
         <div class="accordion-header-left"><div class="accordion-icon" style="background: linear-gradient(135deg,#f0ce8b,#d9a94f);color:#1a2231"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg></div><div><div class="accordion-title">اشتراک پرو</div><div class="accordion-sub">وضعیت: <span id="proStatusText">رایگان</span> · <span id="proStatusBadge" style="color:var(--gold);font-weight:700">279,000 تومان</span></div></div></div><div class="accordion-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 12 15 18 9"/></svg></div>
       </div>
-      <div class="accordion-content">
+      <div class="accordion-content"><div class="accordion-content-inner">
         <div style="background: linear-gradient(135deg,#1a2a4a,#1e2d4a);border:1px solid rgba(232,189,112,.18);border-radius:12px;padding:14px;text-align:center">
           <div style="font-size:13px;font-weight:800;color:#fff">حسابیار پرو — ۲۷۹,۰۰۰ تومان</div><div style="font-size:11px;color:#c9b88a;margin-top:4px">یک‌بار پرداخت · مادام‌العمر · ۴۴٪ تخفیف افتتاحیه</div>
           <button class="primary" style="margin-top:12px" onclick="openPremium()">مشاهده جزئیات و خرید ✨</button>
           <button class="secondary" style="margin-top:8px" onclick="if(isPro){toast('پرو فعال است ✨')}else{toast('برای فعال‌سازی به پرو بروید','error')}">بررسی وضعیت اشتراک</button>
         </div>
-      </div>
+      </div></div>
     </div>
 
     <div class="accordion" id="acc-appearance">
       <div class="accordion-header" onclick="toggleAcc('acc-appearance')">
         <div class="accordion-header-left"><div class="accordion-icon" style="background: linear-gradient(135deg,#6ea8ff,#4a7de0);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></div><div><div class="accordion-title">ظاهر برنامه</div><div class="accordion-sub" id="themeLabel">حالت تاریک لوکس فعال</div></div></div><div class="accordion-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 12 15 18 9"/></svg></div>
       </div>
-      <div class="accordion-content">
+      <div class="accordion-content"><div class="accordion-content-inner">
         <div class="settings-list">
           <div class="settings-row" onclick="toggleTheme()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#1e293b,#0f172a)">🌗</div><div class="settings-row-text"><div class="settings-row-title">تم برنامه</div><div class="settings-row-sub" id="themeRowSub">حالت تاریک لوکس</div></div><div class="settings-row-value" id="themeRowValue">شب</div><div class="switch on" id="themeSwitch" onclick="event.stopPropagation();toggleTheme()"><i></i></div></div>
           <div class="settings-row" onclick="document.documentElement.setAttribute('data-theme','light');localStorage.setItem('hy_theme','light');syncThemeUI('light');"><div class="settings-row-icon" style="background:#fff;color:#0f172a;border-color:#e2e8f0">☀️</div><div class="settings-row-text"><div class="settings-row-title">روز</div><div class="settings-row-sub">صفحه سفید تمیز — مثل هلو/محک</div></div><div class="settings-row-chevron">○</div></div>
@@ -522,14 +543,14 @@ button,input,select{font:inherit}
           <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#6ea8ff,#4a7de0)">Aa</div><div class="settings-row-text"><div class="settings-row-title">اندازه متن</div><div class="settings-row-sub">ریز / متوسط / درشت — مثل پارمیس</div></div><select onchange="localStorage.setItem('hy_font',this.value);document.body.style.fontSize=this.value==='large'?'15px':this.value==='small'?'12px':'';toast('اندازه متن تغییر کرد')" style="border-radius:999px;padding:6px 10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff"><option value="medium">متوسط</option><option value="large">درشت</option><option value="small">ریز</option></select></div>
         </div>
         <div class="hint" style="margin-top:10px">نکته طراحی: تغییر تم فوری نمایش داده می‌شود تا نیازی به “ذخیره” نباشد — الگوی iOS.</div>
-      </div>
+      </div></div>
     </div>
     <div class="settings-group-label">اعلان و تجربه</div>
     <div class="accordion" id="acc-sound">
       <div class="accordion-header" onclick="toggleAcc('acc-sound')">
         <div class="accordion-header-left"><div class="accordion-icon" style="background: linear-gradient(135deg,#a78bfa,#7c5ce0);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.08"/></svg></div><div><div class="accordion-title">صدا و اعلان</div><div class="accordion-sub">سکوت، نوتیف، لرزش</div></div></div><div class="accordion-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 12 15 18 9"/></svg></div>
       </div>
-      <div class="accordion-content">
+      <div class="accordion-content"><div class="accordion-content-inner">
         <div class="settings-list">
           <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#a78bfa,#7c5ce0)">🔔</div><div class="settings-row-text"><div class="settings-row-title">صدای اعلان</div><div class="settings-row-sub">پخش صدا هنگام ثبت فروش/هزینه</div></div><div class="switch on" id="soundSwitch" onclick="toggleSound()"><i></i></div></div>
           <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#fb923c,#ea580c)">📳</div><div class="settings-row-text"><div class="settings-row-title">لرزش هنگام ثبت</div><div class="settings-row-sub">بازخورد لمسی — الگو از Gmail/Telegram</div></div><div class="switch" id="vibeSwitch" onclick="toggleVibe()"><i></i></div></div>
@@ -537,14 +558,14 @@ button,input,select{font:inherit}
           <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#6ea8ff,#4a7de0)">🔕</div><div class="settings-row-text"><div class="settings-row-title">سکوت شبانه</div><div class="settings-row-sub">۲۲:۰۰ تا ۷:۰۰ بدون صدا — مثل هلو</div></div><div class="switch" onclick="this.classList.toggle('on');toast('سکوت شبانه '+(this.classList.contains('on')?'فعال':'خاموش'))"><i></i></div></div>
         </div>
         <p class="hint">الگو از تاپ اپ‌های ایرانی: سوئیچ‌ها فوری اعمال می‌شوند، بدون دکمه ذخیره.</p>
-      </div>
+      </div></div>
     </div>
     <div class="settings-group-label">پول، تاریخ و زبان</div>
     <div class="accordion" id="acc-money">
       <div class="accordion-header" onclick="toggleAcc('acc-money')">
         <div class="accordion-header-left"><div class="accordion-icon" style="background: linear-gradient(135deg,#2dd4bf,#0ea5a0);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><div class="accordion-title">پول و نمایش</div><div class="accordion-sub">واحد پول، تقویم، زبان</div></div></div><div class="accordion-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 12 15 18 9"/></svg></div>
       </div>
-      <div class="accordion-content">
+      <div class="accordion-content"><div class="accordion-content-inner">
         <div class="settings-list">
           <div class="settings-row" onclick="document.getElementById('currencySelect').focus()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#2dd4bf,#0ea5a0)">₮</div><div class="settings-row-text"><div class="settings-row-title">واحد پول</div><div class="settings-row-sub">نمایش مبالغ — ریال یا تومان</div></div><select id="currencySelect" onchange="setCurrency(this.value)" style="border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.12)"><option value="toman">تومان</option><option value="rial">ریال (×۱۰)</option></select></div>
           <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#f0ce8b,#d9a94f);color:#1a2231">📅</div><div class="settings-row-text"><div class="settings-row-title">تقویم</div><div class="settings-row-sub">شمسی (جلالی) — پیش‌فرض ایرانی</div></div><div class="settings-row-value">شمسی</div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
@@ -552,14 +573,14 @@ button,input,select{font:inherit}
           <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#6ea8ff,#4a7de0)">#</div><div class="settings-row-text"><div class="settings-row-title">جداکننده هزارگان</div><div class="settings-row-sub">خودکار: 10000 → 10,000</div></div><div class="switch on"><i></i></div></div>
           <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#fb7185,#e11d48)">٫</div><div class="settings-row-text"><div class="settings-row-title">اعشـار</div><div class="settings-row-sub">2 رقم — ۱۲۰٫۵۰</div></div><div class="settings-row-value">۲ رقم</div></div>
         </div>
-      </div>
+      </div></div>
     </div>
     <div class="settings-group-label">داده، پشتیبان و حریم</div>
     <div class="accordion" id="acc-data">
       <div class="accordion-header" onclick="toggleAcc('acc-data')">
         <div class="accordion-header-left"><div class="accordion-icon" style="background: linear-gradient(135deg,#fb923c,#ea580c);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div><div><div class="accordion-title">پشتیبان و حریم</div><div class="accordion-sub">بکاپ، بازیابی، حذف</div></div></div><div class="accordion-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 12 15 18 9"/></svg></div>
       </div>
-      <div class="accordion-content">
+      <div class="accordion-content"><div class="accordion-content-inner">
         <div class="settings-list">
           <div class="settings-row" onclick="backup()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#34d399,#059669)">⬇</div><div class="settings-row-text"><div class="settings-row-title">دریافت پشتیبان JSON</div><div class="settings-row-sub">انتقال به گوشی جدید — مثل پارمیس</div></div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
           <div class="settings-row" onclick="document.getElementById('restoreFile').click()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#6ea8ff,#4a7de0)">⬆</div><div class="settings-row-text"><div class="settings-row-title">بازیابی از فایل</div><div class="settings-row-sub">انتخاب فایل .json — ادغام امن</div></div><div class="settings-row-value">JSON</div><input id="restoreFile" type="file" accept=".json,application/json" hidden onchange="restore(event)"></div>
@@ -572,14 +593,14 @@ button,input,select{font:inherit}
           <button class="secondary" style="margin-top:10px;background:rgba(255,122,134,.08);border-color:rgba(255,122,134,.22);color:var(--red)" onclick="clearAllData()">حذف تمام داده‌ها — تایید لازم</button>
         </div>
         <div style="display:flex;justify-content:space-between;margin-top:12px;padding:12px 14px;background:rgba(255,255,255,.04);border-radius:12px"><span style="font-size:12px;color:var(--muted)">نسخه ۱٫۰٫۰ بیلد ۵۹</span><span id="themeVersionBadge" style="font-size:11px;color:var(--gold);background:rgba(232,189,112,.12);padding:5px 10px;border-radius:999px">تاریک</span></div>
-      </div>
+      </div></div>
     </div>
     <div class="settings-group-label">درباره و پشتیبانی</div>
     <div class="accordion" id="acc-about">
       <div class="accordion-header" onclick="toggleAcc('acc-about')">
         <div class="accordion-header-left"><div class="accordion-icon" style="background: linear-gradient(135deg,#a78bfa,#7c5ce0);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div><div class="accordion-title">درباره ما</div><div class="accordion-sub">دیونا — تماس، پشتیبانی</div></div></div><div class="accordion-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 12 15 18 9"/></svg></div>
       </div>
-      <div class="accordion-content">
+      <div class="accordion-content"><div class="accordion-content-inner">
         <div class="settings-list">
           <div class="settings-row" onclick="window.open('https://deyvona.ir','_blank');toast('در حال باز کردن سایت...')"><div class="settings-row-icon" style="background:linear-gradient(135deg,#111e36,#1e3a5f)">🌐</div><div class="settings-row-text"><div class="settings-row-title">وب‌سایت دیونا</div><div class="settings-row-sub">deyvona.ir — محصولات و پشتیبانی</div></div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
           <div class="settings-row"><div class="settings-row-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706)">📄</div><div class="settings-row-text"><div class="settings-row-title">حریم خصوصی و قوانین</div><div class="settings-row-sub">خواندن قوانین — الگو از همه اپ‌ها</div></div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
@@ -587,22 +608,21 @@ button,input,select{font:inherit}
         </div>
         <div style="display:flex;gap:8px;margin-top:10px"><button class="secondary" style="flex:1;font-size:12px" onclick="window.open('https://instagram.com/deyvona','_blank')">اینستاگرام</button><button class="secondary" style="flex:1;font-size:12px" onclick="window.open('https://t.me/deyvona','_blank')">تلگرام</button></div>
         <div class="hint">سازنده: مجموعه دیونا — طراحی لوکس الهام از اپ‌های برتر بازار.</div>
-      </div>
+      </div></div>
     </div>
     <div class="accordion" id="acc-help">
       <div class="accordion-header" onclick="toggleAcc('acc-help')">
         <div class="accordion-header-left"><div class="accordion-icon" style="background: linear-gradient(135deg,#34d399,#059669);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div><div class="accordion-title">راهنما و امتیاز</div><div class="accordion-sub">آموزش، اشتراک، امتیاز به اپ</div></div></div><div class="accordion-chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 12 15 18 9"/></svg></div>
       </div>
-      <div class="accordion-content">
+      <div class="accordion-content"><div class="accordion-content-inner">
         <div class="settings-list">
           <div class="settings-row" onclick="showTutorial()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#34d399,#059669)">📚</div><div class="settings-row-text"><div class="settings-row-title">آموزش تصویری ۲ دقیقه‌ای</div><div class="settings-row-sub">شروع سریع — مثل Chortke/Holoo</div></div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
           <div class="settings-row" onclick="shareApp()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#6ea8ff,#4a7de0)">↗</div><div class="settings-row-text"><div class="settings-row-title">اشتراک اپ با دوستان</div><div class="settings-row-sub">لینک دعوت — deyvona.ir</div></div><div class="settings-row-value">ارسال</div></div>
           <div class="settings-row" onclick="rateApp()"><div class="settings-row-icon" style="background:linear-gradient(135deg,#f0ce8b,#d9a94f);color:#1a2231">⭐</div><div class="settings-row-text"><div class="settings-row-title">امتیاز در کافه‌بازار</div><div class="settings-row-sub">نظرت به ما انگیزه می‌دهد — ۵ ستاره؟</div></div><div class="settings-row-value">کافه‌بازار</div></div>
           <div class="settings-row" onclick="toast('گزارش خطا ثبت شد — متشکریم')"><div class="settings-row-icon" style="background:linear-gradient(135deg,#ff8a95,#e85d6b)">🐞</div><div class="settings-row-text"><div class="settings-row-title">گزارش خطا / پیشنهاد</div><div class="settings-row-sub">مثل پارمیس: پاسخ سریع به تیکت</div></div><div class="settings-row-chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg></div></div>
         </div>
-      </div>
+      </div></div>
     </div>
-    <div class="panel" style="margin-top:16px;display:flex;align-items:center;gap:14px;border-radius:16px"><img src="app_icon.png" style="width:52px;height:52px;border-radius:14px;border:1px solid rgba(232,189,112,.18)"><div><div style="font-weight:800;color:#fff;font-size:14px">حسابیار با عشق ساخته شد ❤️</div><div style="font-size:11px;color:var(--muted);margin-top:4px">طراحی لوکس · الگو از بهترین‌های بازار · دیونا</div><div style="font-size:10px;color:var(--gold);margin-top:4px">نسخه ۱٫۰٫۰ · بیلد ۵۹ · ۲۰۲۶ دیونا</div></div></div>
   </section>
 </main>
 
@@ -663,11 +683,25 @@ function toggleTheme(){
   const next= cur==='dark' ? 'light' : 'dark';
   syncThemeUI(next);
 }
+let _accAnimating=false;
 function toggleAcc(id){
+  if(_accAnimating) return;
   const el=document.getElementById(id);
+  if(!el) return;
   const isOpen=el.classList.contains('open');
-  document.querySelectorAll('.accordion').forEach(a=>a.classList.remove('open'));
-  if(!isOpen) el.classList.add('open');
+  const current=document.querySelector('.accordion.open');
+  if(current && current!==el) current.classList.remove('open');
+  if(isOpen){
+    el.classList.remove('open');
+    if(navigator.vibrate) try{navigator.vibrate(10)}catch(_){}
+  } else {
+    _accAnimating=true;
+    requestAnimationFrame(()=>{ 
+      el.classList.add('open'); 
+      setTimeout(()=>_accAnimating=false, 360);
+    });
+    if(navigator.vibrate) try{navigator.vibrate(10)}catch(_){}
+  }
 }
 function toggleSound(){
   const muted=localStorage.getItem('hy_muted')==='true';
@@ -1079,9 +1113,12 @@ function render(){
   if(avgSaleEl) avgSaleEl.textContent = sales.length ? fmtNumber(Math.round(ss/sales.length)) : '۰ تومان';
   if(avgCostEl) avgCostEl.textContent = costs.length ? fmtNumber(Math.round(cc/costs.length)) : '۰ تومان';
   if(homePill){
-    if(profit>0){ homePill.textContent='▲ '+ Math.round(profit/(ss||1)*100).toLocaleString('fa-IR')+'٪ سود'; homePill.style.background='rgba(46,230,160,.12)'; homePill.style.color='var(--green)'; homePill.style.borderColor='rgba(46,230,160,.18)'; }
-    else if(profit<0){ homePill.textContent='▼ زیان'; homePill.style.background='rgba(255,122,134,.10)'; homePill.style.color='var(--red)'; homePill.style.borderColor='rgba(255,122,134,.14)'; }
+    const margin = ss>0 ? Math.round(profit/ss*100) : 0;
+    if(profit>0){ homePill.textContent='▲ '+ margin.toLocaleString('fa-IR')+'٪ حاشیه سود'; homePill.style.background='rgba(46,230,160,.12)'; homePill.style.color='var(--green)'; homePill.style.borderColor='rgba(46,230,160,.18)'; }
+    else if(profit<0){ homePill.textContent='▼ زیان '+ margin.toLocaleString('fa-IR')+'٪'; homePill.style.background='rgba(255,122,134,.10)'; homePill.style.color='var(--red)'; homePill.style.borderColor='rgba(255,122,134,.14)'; }
     else { homePill.textContent='— متعادل'; homePill.style.background='rgba(255,255,255,.06)'; homePill.style.color='var(--muted)'; }
+    const mv=$('marginValue'); if(mv){ mv.textContent= margin.toLocaleString('fa-IR')+'٪'; mv.style.color= margin>=20 ? 'var(--green)' : margin>=0 ? 'var(--gold)' : 'var(--red)'; }
+    const pf=$('profitFormula'); if(pf){ pf.textContent='فرمول: '+fmtNumber(ss)+' − '+fmtNumber(cc)+' = '+fmtNumber(profit); }
   }
   const budgetVal=+(localStorage.getItem('hy_budget')||0);
   const thisMonth=new Date().getMonth(), thisYear=new Date().getFullYear();
