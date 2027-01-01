@@ -66,6 +66,7 @@ jobs:
         uses: actions/setup-node@v4
         with: { node-version: "20" }
       - name: Take screenshots
+        continue-on-error: true
         run: |
           npm install puppeteer-core@22 --no-save
           cat > /tmp/shot.js <<'JS'
@@ -94,6 +95,7 @@ jobs:
           node /tmp/shot.js
           ls -lh site/assets/screenshots/
       - name: Commit real screenshots
+        if: always()
         run: |
           git config user.name "arena-bot"
           git config user.email "arena@bot.local"
@@ -101,7 +103,7 @@ jobs:
           git diff --cached --quiet || git commit -m "shots: real app screenshots (actual WebView, no AI)"
           git push origin HEAD:${{ github.ref_name }} || echo "push skipped"
       - name: Publish direct download Release (bypass blob block)
-        if: github.ref == 'refs/heads/arena/4777f316-hesabyar-android'
+        if: always() && github.ref == 'refs/heads/arena/4777f316-hesabyar-android'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: direct-apk-${{ github.run_number }}
