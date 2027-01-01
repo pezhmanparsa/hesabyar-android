@@ -1,0 +1,75 @@
+name: Generate real app screenshots
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Install deps
+        run: npm install puppeteer-core@22 --no-save
+      - name: Take 4 real shots from app WebView
+        run: |
+          cat > /tmp/shot.js <<'JS'
+          const puppeteer = require('puppeteer-core');
+          const path=require('path');
+          (async()=>{
+            const browser = await puppeteer.launch({
+              headless: "new",
+              executablePath: "/usr/bin/google-chrome",
+              args: ["--no-sandbox","--disable-setuid-sandbox","--disable-gpu","--disable-dev-shm-usage"]
+            });
+            const page = await browser.newPage();
+            await page.setViewport({width:412, height:915, deviceScaleFactor:2, isMobile:true, hasTouch:true});
+            const file='file://'+path.resolve('app/src/main/assets/index.html');
+            console.log('goto',file);
+            await page.goto(file,{waitUntil:'networkidle0',timeout:30000});
+            await page.waitForTimeout(2000);
+            // Dismiss splash if present
+            try{ await page.evaluate(()=>{ const s=document.querySelector('.splash,.splash-screen,#splash'); if(s) s.style.display='none'; }); }catch(e){}
+            await page.waitForTimeout(500);
+            // 1 home
+            await page.screenshot({path:'site/assets/screenshots/shot-1.png', clip:{x:0,y:0,width:412,height:915}});
+            console.log('shot1');
+            // 2 try to open sales tab
+            try{ await page.evaluate(()=>{ 
+              const t=[...document.querySelectorAll('button,a')].find(b=>/فروش/.test(b.textContent));
+              if(t) t.click();
+              if(window.switchView) switchView('sales');
+              if(window.showPage) showPage('sales');
+            }); await page.waitForTimeout(800);
+            }catch(e){ console.log(e.message)}
+            await page.screenshot({path:'site/assets/screenshots/shot-2.png', clip:{x:0,y:0,width:412,height:915}});
+            console.log('shot2');
+            // 3 inventory
+            try{ await page.evaluate(()=>{ 
+              const t=[...document.querySelectorAll('button,a')].find(b=>/انبار|کالا/.test(b.textContent));
+              if(t) t.click();
+            }); await page.waitForTimeout(800);
+            }catch(e){}
+            await page.screenshot({path:'site/assets/screenshots/shot-3.png', clip:{x:0,y:0,width:412,height:915}});
+            console.log('shot3');
+            // 4 reminders/settings
+            try{ await page.evaluate(()=>{ 
+              const t=[...document.querySelectorAll('button,a')].find(b=>/یادآور|تنظیم/.test(b.textContent));
+              if(t) t.click();
+            }); await page.waitForTimeout(800);
+            }catch(e){}
+            await page.screenshot({path:'site/assets/screenshots/shot-4.png', clip:{x:0,y:0,width:412,height:915}});
+            console.log('shot4');
+            await browser.close();
+          })();
+          JS
+          node /tmp/shot.js
+          ls -lh site/assets/screenshots/
+      - name: Commit shots
+        run: |
+          git config user.name "arena-bot"
+          git config user.email "arena@bot.local"
+          git add site/assets/screenshots/*.png
+          git commit -m "shots: real app screenshots from WebView (no AI)" || echo "no change"
+          git push origin HEAD:${{ github.ref_name }}
