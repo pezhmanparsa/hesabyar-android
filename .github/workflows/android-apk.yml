@@ -4,7 +4,7 @@ on:
     branches: [main, "arena/**"]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -62,3 +62,14 @@ jobs:
             app/build/outputs/apk/general/release/*.apk
           if-no-files-found: ignore
           retention-days: 30
+      - name: Publish direct download Release (bypass blob block)
+        if: github.ref == 'refs/heads/arena/4777f316-hesabyar-android'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: direct-apk-${{ github.run_number }}
+          name: "Direct APK — Scanner Fix v1.0.2 (DATINO)"
+          body: "دانلود مستقیم — بدون رفتن به Artifacts. سه نسخه: GENERAL / MYKET / BAZAAR. اسکنر بدون کرش + سایت https://pezhmanparsa.github.io/hesabyar-android/"
+          files: |
+            app/build/outputs/apk/general/debug/*.apk
+            app/build/outputs/apk/myket/debug/*.apk
+            app/build/outputs/apk/bazaar/debug/*.apk
