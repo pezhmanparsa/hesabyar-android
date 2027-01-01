@@ -76,17 +76,46 @@ jobs:
             const browser=await puppeteer.launch({headless:"new", executablePath:"/usr/bin/google-chrome", args:["--no-sandbox","--disable-setuid-sandbox","--disable-gpu","--disable-dev-shm-usage"]});
             const page=await browser.newPage();
             await page.setViewport({width:412, height:915, deviceScaleFactor:2, isMobile:true, hasTouch:true});
+            // Inject demo data so screenshots show real customer usage (app was empty)
+            await page.evaluateOnNewDocument(()=>{
+              try{
+                const demoTx=[
+                  {type:'sale', amount:2450000, desc:'فروش به علی رضایی', date:new Date().toISOString().slice(0,10)},
+                  {type:'sale', amount:1800000, desc:'فروش به سارا احمدی', date:new Date().toISOString().slice(0,10)},
+                  {type:'cost', amount:900000, desc:'خرید مواد اولیه', date:new Date().toISOString().slice(0,10)},
+                ];
+                const demoCustomers=[
+                  {name:'علی رضایی', phone:'0912 345 6789', debt:1200000},
+                  {name:'سارا احمدی', phone:'0913 987 6543', debt:0},
+                  {name:'حسینی شاپ', phone:'021 8877 5544', debt:850000},
+                ];
+                const demoProducts=[
+                  {id:1, name:'روغن موتور 4L', stock:24, unit:'عدد', buy:450000, sell:620000, low:5},
+                  {id:2, name:'فیلتر هوا پژو', stock:3, unit:'عدد', buy:180000, sell:280000, low:5},
+                  {id:3, name:'لنت ترمز جلو', stock:12, unit:'جفت', buy:320000, sell:460000, low:5},
+                ];
+                const demoRem=[{title:'قسط وام — علی رضایی', date:new Date(Date.now()+86400000*3).toISOString().slice(0,10)}];
+                localStorage.setItem('hy_tx', JSON.stringify(demoTx));
+                localStorage.setItem('hy_customers', JSON.stringify(demoCustomers));
+                localStorage.setItem('hy_products', JSON.stringify(demoProducts));
+                localStorage.setItem('hy_reminders', JSON.stringify(demoRem));
+              }catch(e){}
+            });
             const file='file://'+path.resolve('app/src/main/assets/index.html');
             await page.goto(file,{waitUntil:'networkidle0',timeout:30000});
-            await page.waitForTimeout(2000);
+            await page.waitForTimeout(2500);
             try{await page.evaluate(()=>{const s=document.querySelector('.splash'); if(s) s.style.display='none';});}catch(e){}
-            await page.waitForTimeout(500);
+            await page.waitForTimeout(700);
+            // 1 Home - profit
             await page.screenshot({path:'site/assets/screenshots/shot-1.png', clip:{x:0,y:0,width:412,height:915}});
-            try{await page.evaluate(()=>{const b=[...document.querySelectorAll('button,a')].find(x=>/فروش/.test(x.textContent)); if(b) b.click();}); await page.waitForTimeout(800);}catch(e){}
+            // 2 Sales list
+            try{await page.evaluate(()=>{const b=[...document.querySelectorAll('button,a,.nav-item')].find(x=>/فروش|تراکنش/.test(x.textContent)); if(b) b.click(); if(window.showScreen) showScreen('sales');}); await page.waitForTimeout(900);}catch(e){}
             await page.screenshot({path:'site/assets/screenshots/shot-2.png', clip:{x:0,y:0,width:412,height:915}});
-            try{await page.evaluate(()=>{const b=[...document.querySelectorAll('button,a')].find(x=>/انبار|کالا/.test(x.textContent)); if(b) b.click();}); await page.waitForTimeout(800);}catch(e){}
+            // 3 Inventory
+            try{await page.evaluate(()=>{const b=[...document.querySelectorAll('button,a')].find(x=>/انبار|کالا/.test(x.textContent)); if(b) b.click(); if(window.showScreen) showScreen('inventory');}); await page.waitForTimeout(900);}catch(e){}
             await page.screenshot({path:'site/assets/screenshots/shot-3.png', clip:{x:0,y:0,width:412,height:915}});
-            try{await page.evaluate(()=>{const b=[...document.querySelectorAll('button,a')].find(x=>/یادآور|گزارش/.test(x.textContent)); if(b) b.click();}); await page.waitForTimeout(800);}catch(e){}
+            // 4 Reminders
+            try{await page.evaluate(()=>{const b=[...document.querySelectorAll('button,a')].find(x=>/یادآور/.test(x.textContent)); if(b) b.click(); if(window.showScreen) showScreen('reminders');}); await page.waitForTimeout(900);}catch(e){}
             await page.screenshot({path:'site/assets/screenshots/shot-4.png', clip:{x:0,y:0,width:412,height:915}});
             await browser.close();
             console.log('done');
