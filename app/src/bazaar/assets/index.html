@@ -377,6 +377,66 @@ button,input,select{font:inherit}
 [data-theme="light"] .settings-row{border-bottom-color:#eef2f7}
 [data-theme="light"] .accordion{border-color:#e2e8f0}
 </style>
+
+<!-- DATINO SCANNER FIX: permission-aware barcode scanner, no crash -->
+<style>#scanModal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.82);backdrop-filter:blur(6px);place-items:center;padding:16px}#scanModal.open{display:grid}#scanBox{width:100%;max-width:420px;background:#0f1a2e;border:1px solid rgba(255,255,255,.1);border-radius:18px;overflow:hidden}#scanVideo{width:100%;aspect-ratio:1;background:#000}#scanFoot{padding:12px;display:flex;gap:8px;flex-wrap:wrap}</style>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<div id="scanModal" onclick="if(event.target===this) stopBarcodeScanner()"><div id="scanBox"><div style="padding:12px;display:flex;justify-content:space-between;align-items:center"><b>اسکن بارکد</b><button onclick="stopBarcodeScanner()" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:6px 10px">✕ بستن</button></div><div id="reader" style="width:100%"></div><video id="scanVideo" autoplay playsinline muted style="display:none"></video><div id="scanFoot"><button onclick="stopBarcodeScanner()" style="flex:1;padding:10px;border-radius:999px;background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.1)">انصراف</button><button onclick="manualBarcode()" style="flex:1;padding:10px;border-radius:999px;background:linear-gradient(135deg,#f0ce8b,#d9a94f);color:#111;border:0;font-weight:800">وارد کردن دستی</button></div><div id="scanHint" style="padding:8px 12px;color:#8ea0b8;font-size:12px;text-align:center">دوربین را روی بارکد بگیر — خودکار تشخیص می‌دهد</div></div></div>
+<script>
+let html5Qr=null;
+function startBarcodeScanner(){
+  try{
+    // Check native permission via bridge first - prevents WebView crash
+    if(window.AndroidBridge && AndroidBridge.hasCameraPermission && !AndroidBridge.hasCameraPermission()){
+      if(AndroidBridge.requestCameraPermission) AndroidBridge.requestCameraPermission();
+      // bridge will call _onCameraGranted when granted
+      window._onCameraGranted = function(){ _doScan(); };
+      window._onCameraDenied = function(){ toast('برای اسکن، دسترسی دوربین را در تنظیمات فعال کن'); };
+      toast('در حال درخواست دسترسی دوربین...');
+      setTimeout(function(){ if(window.Html5Qrcode) _doScan(); }, 1200);
+      return;
+    }
+    _doScan();
+  }catch(e){ _doScan(); }
+}
+function _doScan(){
+  const modal=document.getElementById('scanModal');
+  if(!modal) return;
+  modal.classList.add('open');
+  // Prefer html5-qrcode if loaded, else fallback to getUserMedia message
+  if(window.Html5Qrcode){
+    try{
+      html5Qr = new Html5Qrcode("reader");
+      html5Qr.start({ facingMode:"environment" }, { fps:10, qrbox:250 },
+        function(decoded){ stopBarcodeScanner(); toast('بارکد: '+decoded); try{ window.onBarcodeScanned&&window.onBarcodeScanned(decoded); fillProductBarcode(decoded);}catch(e){} },
+        function(err){}
+      ).catch(function(err){
+        document.getElementById('scanHint').textContent='دوربین در دسترس نیست — دستی وارد کن';
+      });
+      return;
+    }catch(e){}
+  }
+  document.getElementById('scanHint').textContent='کتابخانه اسکن لود نشد — دستی وارد کن یا دوباره تلاش کن';
+}
+function stopBarcodeScanner(){
+  const modal=document.getElementById('scanModal');
+  if(modal) modal.classList.remove('open');
+  try{ if(html5Qr){ html5Qr.stop().then(function(){ html5Qr.clear(); }).catch(function(){}); html5Qr=null; } }catch(e){}
+  try{ const v=document.getElementById('scanVideo'); if(v&&v.srcObject){ v.srcObject.getTracks().forEach(function(t){t.stop()}); v.srcObject=null; } }catch(e){}
+}
+function manualBarcode(){
+  stopBarcodeScanner();
+  const code=prompt('کد بارکد را وارد کن:');
+  if(code) { try{ fillProductBarcode(code.trim()); }catch(e){ toast('کد: '+code); } }
+}
+function fillProductBarcode(code){
+  // try to fill product form if exists
+  const el=document.querySelector('input[name=barcode], input[placeholder*=بارکد], #barcode');
+  if(el){ el.value=code; el.dispatchEvent(new Event('input')); toast('بارکد ثبت شد: '+code); }
+  else { if(window.onBarcodeScanned) window.onBarcodeScanned(code); else toast('بارکد: '+code); }
+}
+</script>
+
 </head>
 <body>
 <!-- Splash چشم‌گیر DATINO GROUP -->
@@ -475,7 +535,7 @@ button,input,select{font:inherit}
     <div class="section"><div class="section-title"><h3>انبارداری</h3></div><span class="section-sub" id="invCount">پرو</span></div>
     <div class="panel" style="position:relative">
       <div class="panel-header"><div class="panel-icon purple"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6"/><path d="M21 8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2h18V8z"/></svg></div><div><div class="panel-title">مدیریت موجودی کالا</div><div class="panel-sub">افزودن، ویرایش و هشدار کمبود موجودی</div></div></div>
-      <div style="display:flex;gap:8px;margin-top:12px"><button class="primary" style="flex:1" onclick="checkPro(()=>openProduct())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14"/><path d="M5 12h14"/></svg> افزودن کالا</button><button class="secondary" style="flex:1" onclick="checkPro(()=>toast('بارکدخوان به زودی'))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg> اسکن بارکد</button></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="primary" style="flex:1" onclick="checkPro(()=>openProduct())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14"/><path d="M5 12h14"/></svg> افزودن کالا</button><button class="secondary" style="flex:1" onclick="checkPro(()=>startBarcodeScanner())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg> اسکن بارکد</button></div>
       <div id="inventoryLock" class="lock-overlay" style="display:none"><div class="lock-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/></svg></div><b style="color:#fff">انبارداری ویژه نسخه پرو است</b><p style="font-size:12px;color:#c9b88a;margin:0">با پرو موجودی، قیمت و هشدار کمبود را مدیریت کن</p><button class="btn-gold" style="margin-top:8px;padding:10px 18px" onclick="openPremium()">مشاهده پلن پرو ✨</button></div>
     </div>
     <div id="productList" class="list" style="margin-top:12px"></div>
