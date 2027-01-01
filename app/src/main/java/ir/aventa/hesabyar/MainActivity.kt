@@ -25,6 +25,7 @@ import android.os.SystemClock
 import android.app.Notification
 import android.content.BroadcastReceiver
 import com.google.zxing.integration.android.IntentIntegrator
+import com.journeyapps.barcodescanner.CaptureActivity
 import com.google.zxing.integration.android.IntentResult
 import org.json.JSONObject
 
@@ -179,9 +180,10 @@ class MainActivity : Activity() {
 
   private fun startBarcodeScan() {
     try {
-      IntentIntegrator(this).setDesiredBarcodeFormats(IntentIntegrator.ALL_CODE_TYPES)
+      IntentIntegrator(this).setCaptureActivity(HesabyarCaptureActivity::class.java)
+        .setDesiredBarcodeFormats(IntentIntegrator.ALL_CODE_TYPES)
         .setPrompt("بارکد کالا را داخل کادر قرار دهید")
-        .setBeepEnabled(false).setOrientationLocked(false).initiateScan()
+        .setBeepEnabled(false).setOrientationLocked(true).initiateScan()
     } catch (e: Exception) {
       Toast.makeText(this, "اجرای دوربین ناموفق بود: ${e.message}", Toast.LENGTH_LONG).show()
     }
@@ -227,6 +229,8 @@ class MainActivity : Activity() {
     }
   }
 }
+
+class HesabyarCaptureActivity : CaptureActivity()
 
 class ReminderReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
